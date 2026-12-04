@@ -143,3 +143,6 @@ a[aria-label="GitHub"] svg, a[aria-label="Email"] svg { fill: #52525b !important
 [data-framer-name="Plan tier"] [data-framer-name="Feature"]:hover > [data-framer-name]:first-child { transform: translateY(-4px) !important; }
 [data-framer-name="Plan tier"] [data-framer-name="Feature"] { transition: transform .4s var(--sp); }
 [data-framer-name="Plan tier"] [data-framer-name="Feature"]:active { transform: scale(.97); }
+
+/* Pricing card: career-path roadmap replaces the static role block */
+.framer-csqvsu.roadmap { height: 160px !important; width: 100% !important; padding: 0 !important; }
