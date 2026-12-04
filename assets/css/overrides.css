@@ -154,3 +154,11 @@ a[aria-label="GitHub"] svg, a[aria-label="Email"] svg { fill: #52525b !important
 [data-framer-name="Happy Clients"] [data-framer-name="Avatar"]:nth-child(3) { animation-delay: .4s; }
 [data-framer-name="Happy Clients"] [data-framer-name="Avatar"]:nth-child(4) { animation-delay: .6s; }
 @media (prefers-reduced-motion: reduce) { [data-framer-name="Happy Clients"] [data-framer-name="Avatar"] { animation: none; } }
+
+/* Tech Lead card: team size gets a shimmering number, a pulsing "+" (room for more) and a count-up on view */
+@keyframes shimmer { 0% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
+@keyframes plusPop { 0%, 100% { transform: scale(1); text-shadow: 0 0 0 rgba(251,113,133,0); } 50% { transform: scale(1.28); text-shadow: 0 0 18px rgba(251,113,133,.85); } }
+[data-team] { display: inline-flex; align-items: baseline; }
+[data-team] .n-lo, [data-team] .n-hi { background: linear-gradient(110deg, #fff 35%, #fda4af 48%, #fff 62%) 0 0 / 260% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; animation: shimmer 3.4s linear infinite; font-variant-numeric: tabular-nums; }
+[data-team] .n-plus { margin-left: 2px; color: #fb7185; -webkit-text-fill-color: #fb7185; display: inline-block; transform-origin: 50% 70%; animation: plusPop 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { [data-team] .n-lo, [data-team] .n-hi { animation: none; background: none; -webkit-text-fill-color: #fff; color: #fff; } [data-team] .n-plus { animation: none; } }

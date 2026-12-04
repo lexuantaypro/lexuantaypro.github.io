@@ -687,4 +687,23 @@ void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); v_uv = p; 
     }), { threshold: 0.15 });
     $$('[data-rise]').forEach((el) => io.observe(el));
   }
+
+  /* ---------- team size: count 0 -> 5 and 0 -> 10 when the Tech Lead card scrolls into view ---------- */
+  $$('[data-team]').forEach((h) => {
+    const lo = $('.n-lo', h), hi = $('.n-hi', h);
+    if (!lo || !hi || reduced || !('IntersectionObserver' in window)) return;
+    lo.textContent = '0'; hi.textContent = '0';
+    const io = new IntersectionObserver((es) => {
+      if (!es[0].isIntersecting) return;
+      io.disconnect();
+      const t0 = performance.now();
+      const step = (t) => {
+        const k = Math.min(1, (t - t0) / 1400), e = 1 - Math.pow(1 - k, 3);
+        lo.textContent = String(Math.round(5 * e)); hi.textContent = String(Math.round(10 * e));
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }, { threshold: 0.6 });
+    io.observe(h);
+  });
 })();
