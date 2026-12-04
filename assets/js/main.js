@@ -227,7 +227,7 @@
   });
 
   /* ---------- counters ---------- */
-  const counters = $$('[data-code-component-plugin-id="api"] > div').filter((d) => /^\d+\s*\+$/.test(d.textContent.trim()));
+  const counters = $$('[data-code-component-plugin-id="api"] > div').filter((d) => /^[\d,]+\s*\+$/.test(d.textContent.trim()));
   const countIO = 'IntersectionObserver' in window && new IntersectionObserver((es) => {
     es.forEach((en) => {
       if (!en.isIntersecting) return;
@@ -237,13 +237,13 @@
       const t0 = performance.now();
       const step = (t) => {
         const k = Math.min(1, (t - t0) / 1600), v = Math.round(to * (1 - Math.pow(1 - k, 3)));
-        d.firstChild.textContent = String(v);
+        d.firstChild.textContent = v.toLocaleString('en-US');
         if (k < 1) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
     });
   }, { threshold: 0.4 });
-  if (countIO) counters.forEach((c) => { c.dataset.to = String(parseInt(c.textContent, 10)); if (!reduced) c.firstChild.textContent = '0'; countIO.observe(c); });
+  if (countIO) counters.forEach((c) => { c.dataset.to = String(parseInt(c.textContent.replace(/,/g, ''), 10)); if (!reduced) c.firstChild.textContent = '0'; countIO.observe(c); });
 
   /* ---------- wave background: the template's own "Mesh" WebGL2 shader (read from its source), same uniforms ---------- */
   const FRAG = `#version 300 es
@@ -525,21 +525,31 @@ void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); v_uv = p; 
   });
 
   /* ---------- "Proven track record" dock (template custom component): macOS-style magnification + quote switching ----------
-     lc(): linear falloff within 120px, scaleMax 1.6, spring mass .08 / stiffness 480 / damping 33.6 (bar +4); quote fades 250ms, y +-6. */
+     lc(): linear falloff within 120px, scaleMax 1.6, spring mass .08 / stiffness 480 / damping 33.6 (bar +4); quote fades 250ms, y +-6.
+     Idle autoplay: the bulge follows the active avatar and the quote advances every 3.6s until the visitor touches the dock. */
+  const svgAv = (bg, txt, size) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'><rect width='400' height='400' fill='${bg}'/><text x='200' y='200' font-family='Sora,Poppins,Arial,sans-serif' font-weight='700' font-size='${size}' text-anchor='middle' dominant-baseline='central' fill='#ffffff'>${txt}</text></svg>`);
   const DOCK = [
     { q: 'Recommended for Department Head promotion by my direct manager. Pioneer of Vietnam’s and Asia’s first Thought Machine Vault Core live.', n: 'HDBank', r: 'Sep 2025' },
     { q: 'C# / .NET Core / ASP.NET for 7+ years, across core banking at Eximbank, ACB and HDBank.', n: '.NET', r: '7+ years in production' },
     { q: 'Kafka as the core data backbone: event schemas, consumer groups and pipelines for Card & Deposit.', n: 'Kafka', r: 'Event-driven' },
     { q: 'Oracle PL/SQL packages, procedures and functions for the Card module on a production system serving 9,000+ users.', n: 'Oracle · PostgreSQL', r: 'Databases' },
     { q: 'Docker / K8s and CI/CD as part of the delivery lifecycle of the Vault Core deployment.', n: 'Docker / K8s', r: 'Cloud & DevOps' },
+    { q: 'Java next to C# and PL/SQL: backend services and integrations across core banking.', n: 'Java', r: 'Backend', img: svgAv('#ea580c', 'Java', 84) },
+    { q: 'Spring Boot for RESTful APIs and microservices, alongside .NET Core.', n: 'Spring Boot', r: 'Backend', img: svgAv('#16a34a', 'Spring', 64) },
   ];
-  const FC = 120, PC = 1.5, SMAX = 1.6, BASE = 48, GAP = 16, PADX = 16;
+  const FC = 120, PC = 1.5, SMAX = 1.6;
   const lc = (x, c, r) => { if (!isFinite(x)) return 1; const d = Math.abs(x - c); return d >= FC ? 1 : 1 + (r - 1) * (1 - d / FC); };
   $$('.framer-1vbojzv-container').forEach((root) => {
     const bar = root.querySelector(':scope > div > div > div');
     const track = bar && bar.firstElementChild;
     const quoteBox = root.querySelector(':scope > div > div:last-child > div');
     if (!bar || !track || !quoteBox) return;
+    /* add the extra technologies (Java, Spring Boot) by cloning the last avatar */
+    while (track.children.length < DOCK.length) {
+      const src = track.lastElementChild, cl = src.cloneNode(true), d = DOCK[track.children.length];
+      const im = cl.querySelector('img'); if (im && d.img) { im.src = d.img; im.alt = d.n; }
+      track.appendChild(cl);
+    }
     const items = [...track.children];
     const n = items.length;
     const btns = items.map((i) => i.querySelector('button'));
@@ -547,25 +557,37 @@ void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); v_uv = p; 
     const accent = btns[0].style.borderColor || '#fff';
     const dotCol = dots[0].style.background || '#fff';
     const smax = SMAX, v = smax * PC;
+    /* size the avatars to the room the card gives the dock */
+    const avail = bar.parentElement.getBoundingClientRect().width || 340;
+    const GAP = n > 5 ? 10 : 16, PADX = n > 5 ? 12 : 16;
+    const BASE = Math.max(26, Math.min(48, Math.floor((avail - 2 * PADX - (n - 1) * GAP - (n > 5 ? 60 : 0)) / n)));
+    track.style.gap = GAP + 'px';
+    items.forEach((it, i) => {
+      it.style.width = it.style.height = BASE + 'px';
+      Object.assign(btns[i].style, { transform: 'none', willChange: 'auto', backfaceVisibility: 'visible', width: BASE * v + 'px', height: BASE * v + 'px', borderRadius: 16 * v * BASE / 48 + 'px', borderWidth: 2 * v * BASE / 48 + 'px' });
+    });
     const base = BASE + (n - 1) * (BASE + GAP) + 2 * PADX;
+    bar.style.width = base + 'px';
     const quoteEl = quoteBox.querySelector('p');
     const avatar = quoteBox.querySelector('img');
     const nameEl = avatar.nextElementSibling.children[0], roleEl = avatar.nextElementSibling.children[1];
-    let active = 0, mx = Infinity, left = 0, raf = 0, last = 0;
+    let active = 0, mx = Infinity, left = 0, raf = 0, last = 0, hovering = false, idleOn = !reduced, hold = 0;
+    const cur = () => (hovering ? mx : (idleOn ? active * (BASE + GAP) + BASE / 2 : Infinity));
     const st = { w: base, s: items.map(() => 1 / v), x: items.map(() => 0) }, vel = { w: 0, s: items.map(() => 0), x: items.map(() => 0) };
     const target = () => {
+      const m0 = cur();
       const t = { s: [], x: [], w: 0 }; let tot = 0;
-      const ex = items.map((_, i) => BASE * (lc(mx, i * (BASE + GAP) + BASE / 2, smax) - 1));
+      const ex = items.map((_, i) => BASE * (lc(m0, i * (BASE + GAP) + BASE / 2, smax) - 1));
       ex.forEach((e) => { tot += e; });
       items.forEach((_, i) => {
-        t.s.push(lc(mx, i * (BASE + GAP) + BASE / 2, smax) / v);
+        t.s.push(lc(m0, i * (BASE + GAP) + BASE / 2, smax) / v);
         let b = 0; for (let k = 0; k < i; k++) b += ex[k];
-        t.x.push(isFinite(mx) ? b + ex[i] / 2 - tot / 2 : 0);
+        t.x.push(isFinite(m0) ? b + ex[i] / 2 - tot / 2 : 0);
       });
       t.w = base + tot; return t;
     };
     const k = 480, m = .08, c = 36 - .1 * 24;
-    const step = (cur, vl, to, dt, damp) => { const a = (-k * (cur - to) - damp * vl) / m; vl += a * dt; return [cur + vl * dt, vl]; };
+    const step = (cu, vl, to, dt, damp) => { const a2 = (-k * (cu - to) - damp * vl) / m; vl += a2 * dt; return [cu + vl * dt, vl]; };
     const apply = () => {
       bar.style.width = st.w + 'px';
       items.forEach((it, i) => { it.style.transform = `translateX(${st.x[i]}px)`; btns[i].style.scale = st.s[i]; });
@@ -587,30 +609,32 @@ void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); v_uv = p; 
       raf = moving ? requestAnimationFrame(tick) : 0;
     };
     const kick = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+    const enter = () => { left = track.getBoundingClientRect().left; hovering = true; };
+    const leave = () => { hovering = false; mx = Infinity; hold = Date.now() + 2500; kick(); };
     if (!reduced) {
       bar.style.touchAction = 'pan-y';
-      bar.addEventListener('pointerenter', () => { left = track.getBoundingClientRect().left; });
-      bar.addEventListener('pointerdown', () => { left = track.getBoundingClientRect().left; });
-      bar.addEventListener('pointermove', (e) => { mx = e.clientX - left; kick(); });
-      bar.addEventListener('pointerleave', () => { mx = Infinity; kick(); });
-      bar.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') { mx = Infinity; kick(); } });
-      bar.addEventListener('pointercancel', () => { mx = Infinity; kick(); });
+      bar.addEventListener('pointerenter', enter);
+      bar.addEventListener('pointerdown', enter);
+      bar.addEventListener('pointermove', (e) => { hovering = true; mx = e.clientX - left; kick(); });
+      bar.addEventListener('pointerleave', leave);
+      bar.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') leave(); });
+      bar.addEventListener('pointercancel', leave);
     }
     const setActive = (i) => {
       btns.forEach((b, j) => { b.style.borderColor = j === i ? accent : 'transparent'; });
       dots.forEach((d, j) => { d.style.background = j === i ? dotCol : 'transparent'; });
     };
     let swapT = 0;
-    btns.forEach((b, i) => b.addEventListener('click', () => {
+    const pick = (i) => {
       if (i === active) return;
-      active = i; setActive(i);
+      active = i; setActive(i); kick();
       const d = DOCK[i]; if (!d) return;
       clearTimeout(swapT);
       const box = quoteBox;
       box.style.transition = 'opacity .25s ease, transform .25s ease';
       box.style.opacity = '0'; box.style.transform = 'translateY(-6px)';
       swapT = setTimeout(() => {
-        quoteEl.textContent = '“' ? d.q : d.q;
+        quoteEl.textContent = d.q;
         nameEl.textContent = d.n; roleEl.textContent = d.r;
         avatar.src = btns[i].querySelector('img').src;
         box.style.transition = 'none'; box.style.transform = 'translateY(6px)';
@@ -618,7 +642,17 @@ void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); v_uv = p; 
         box.style.transition = 'opacity .25s ease, transform .25s ease';
         box.style.opacity = '1'; box.style.transform = 'none';
       }, reduced ? 0 : 250);
-    }));
+    };
+    btns.forEach((b, i) => b.addEventListener('click', () => { hold = Date.now() + 8000; pick(i); }));
+    if (!reduced && 'IntersectionObserver' in window) {
+      let inView = false, timer = 0;
+      new IntersectionObserver((es) => {
+        inView = es[0].isIntersecting;
+        if (inView && !timer) { kick(); timer = setInterval(() => { if (!hovering && Date.now() > hold && !document.hidden) pick((active + 1) % n); }, 3600); }
+        if (!inView && timer) { clearInterval(timer); timer = 0; }
+      }, { threshold: 0.4 }).observe(root);
+    }
+    setActive(0); kick();
   });
 
   /* ---------- Quality card images: finger press / slide zooms the image under it (what hover does on desktop) ---------- */
