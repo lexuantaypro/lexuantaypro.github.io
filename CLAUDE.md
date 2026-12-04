@@ -36,9 +36,10 @@ _template/FolioOS.html   original export; local-only (git-ignored) reference; ne
 - Framer inline styles set `opacity:0`/blur and absolute `top`/`bottom` on animated elements; when toggling state in
   JS, also reset `top`, `bottom` and `filter` (see the pill labels and FAQ answers in `main.js`).
 - Re-implemented in `main.js`: hero wave canvas, font/colour picker (swaps Framer variant classes), pill (letter-by-letter
-  label blur-in, wider contact state with email/GitHub buttons on the last section), hero portrait pop-in, FAQ, ASCII portrait
-  built from `assets/img/avatar.jpg`. The phone terminal layout is a runtime variant in the template (not in SSR); `overrides.css` approximates it.
-  Not re-implemented: the terminal's "compose" overlay, replaced by `mailto:` ("click here" or key C in view).
+  label blur-in, wider contact state with email/GitHub buttons on the last section), hero portrait pop-in, FAQ, halftone portrait
+  (template "Halftone Generator" params) built from `assets/img/avatar.jpg`. The phone terminal layout is a runtime variant in the template (not in SSR); `overrides.css` approximates it.
+  The terminal bio is typed on scroll-in (60 cps, 100 on phone) and the /compose panel (key C / "click here" / Esc / overlay / close icon)
+  is the template's own Contact Form DOM, slid in via a `compose-open` class; submit opens `mailto:` (no backend).
 
 ## Where the effects come from
 

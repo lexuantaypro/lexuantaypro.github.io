@@ -5,6 +5,7 @@
   const EMAIL = 'lexuantaypro@gmail.com';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const $ = (s, r = document) => r.querySelector(s);
   const shown = (e) => e.getClientRects().length > 0;
   const textOf = (e) => e.textContent.trim().toLowerCase();
   const leaf = (txt) => $$('p, div, span, h1, h2, h3').filter((e) => !e.children.length && textOf(e) === txt.toLowerCase() && shown(e));
@@ -235,13 +236,13 @@
       if (reduced) return;
       const t0 = performance.now();
       const step = (t) => {
-        const k = Math.min(1, (t - t0) / 1200), v = Math.round(to * (1 - Math.pow(1 - k, 3)));
+        const k = Math.min(1, (t - t0) / 1600), v = Math.round(to * (1 - Math.pow(1 - k, 3)));
         d.firstChild.textContent = String(v);
         if (k < 1) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
     });
-  }, { threshold: 0.2 });
+  }, { threshold: 0.4 });
   if (countIO) counters.forEach((c) => { c.dataset.to = String(parseInt(c.textContent, 10)); if (!reduced) c.firstChild.textContent = '0'; countIO.observe(c); });
 
   /* ---------- wave background: the template's own "Mesh" WebGL2 shader (read from its source), same uniforms ---------- */
@@ -340,6 +341,30 @@ void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); v_uv = p; 
     raf = requestAnimationFrame(loop);
   });
 
+  /* ---------- terminal bio: typed on scroll-in (component "Typed Bio": speed 60 cps, 100 on phone; 1000/speed ms per char, min 8) ---------- */
+  const typedRoots = new Set();
+  $$('.tp').forEach((sp) => { const root = sp.parentElement && sp.parentElement.parentElement; if (root) typedRoots.add(root); });
+  typedRoots.forEach((root) => {
+    const spans = $$('.tp', root), full = spans.map((x) => x.textContent), total = full.reduce((n, t) => n + t.length, 0);
+    const brew = root.querySelector('.brew');
+    if (!total || reduced || !shown(root)) return;
+    const speed = innerWidth < 810 ? 100 : 60;
+    const paint = (n) => {
+      let left = n;
+      spans.forEach((x, i) => { const k = Math.max(0, Math.min(left, full[i].length)); left -= full[i].length; x.textContent = full[i].slice(0, k); });
+      if (brew) brew.textContent = (n >= total ? 'brewed for ' : 'brewing\u2026 ') + (n / speed).toFixed(1) + 's';
+    };
+    paint(0);
+    if (!('IntersectionObserver' in window)) { paint(total); return; }
+    const io = new IntersectionObserver((es) => {
+      if (!es[0].isIntersecting) return;
+      io.disconnect();
+      let n = 0;
+      const id = setInterval(() => { paint(++n); if (n >= total) clearInterval(id); }, Math.max(8, 1000 / speed));
+    }, { threshold: 0.4 });
+    io.observe(root);
+  });
+
   /* ---------- hero font / colour picker ---------- */
   const editor = $$('[data-framer-name="Text Editor"]').find(shown);
   const hello = leaf("hello, i'm tay")[0];
@@ -402,61 +427,72 @@ void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); v_uv = p; 
     document.addEventListener('click', (e) => { if (!editor.contains(e.target)) boxes.forEach((b) => toggle(b, false)); });
   }
 
-  /* ---------- terminal "compose": opens the mail client ---------- */
-  const mail = () => { location.href = 'mailto:' + EMAIL; };
-  leaf('click here').forEach((p) => { p.style.cursor = 'pointer'; p.addEventListener('click', mail); });
+  /* ---------- terminal "compose": key C / "click here" slides the /compose panel in (variant Open: panel right -400 -> 0,
+     overlay rgba(8,8,10,.3) + blur 2px, spring .5s); Esc / overlay / close icon closes; Enter or submit opens the mail client ---------- */
+  const mail = (q) => { location.href = 'mailto:' + EMAIL + (q || ''); };
+  const panel = $$('[data-framer-name="Contact Form"]').find(shown);
+  const term = panel && panel.closest('.framer-WxR2j');
+  const setCompose = (open) => {
+    if (!term) return;
+    term.classList.toggle('compose-open', open);
+    if (open) { const f = $('input[type="email"]', panel); if (f) setTimeout(() => f.focus({ preventScroll: true }), 350); }
+    else if (panel.contains(document.activeElement)) document.activeElement.blur();
+  };
+  const compose = () => (term ? setCompose(true) : mail());
+  leaf('click here').forEach((p) => { p.style.cursor = 'pointer'; p.addEventListener('click', compose); });
+  if (term) {
+    const ov = $('[data-framer-name="Overlay"]', term);
+    if (ov) ov.addEventListener('click', () => setCompose(false));
+    const x = $('[data-framer-name="Close Icon"]', panel);
+    if (x) { x.style.cursor = 'pointer'; x.addEventListener('click', () => setCompose(false)); }
+    const form = $('form', panel);
+    if (form) {
+      const go = (e) => {
+        if (e) e.preventDefault();
+        const v = (sel) => { const el = $(sel, form); return el ? el.value.trim() : ''; };
+        const from = v('input[type="email"]'), subj = v('input[placeholder^="let"]'), msg = v('textarea');
+        mail('?subject=' + encodeURIComponent(subj || "let's build something") + '&body=' + encodeURIComponent(msg + (from ? '\n\nFrom: ' + from : '')));
+      };
+      form.addEventListener('submit', go);
+      form.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') go(e); else if (e.key === 'Enter' && e.target.tagName === 'TEXTAREA' && (e.metaKey || e.ctrlKey)) go(e); });
+    }
+  }
   addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { setCompose(false); return; }
     if (e.key.toLowerCase() !== 'c' || e.metaKey || e.ctrlKey || e.altKey || /input|textarea/i.test(e.target.tagName)) return;
     const ui = $$('[data-framer-name="User Info"]').find(shown);
     if (!ui) return;
-    const r = ui.getBoundingClientRect();
-    if (r.top < innerHeight * 0.6 && r.bottom > innerHeight * 0.4) mail();
+    e.preventDefault();
+    compose();
   });
 
-  /* ---------- terminal portrait: the owner's photo as green ASCII, painted on the template's canvas ---------- */
+  /* ---------- terminal portrait: the template's "Halftone Generator" (dot, size 10, spacing 1, contrast 100, angle 0,
+     fill rgb(3,38,20), dots rgb(36,203,113)); dot radius = size/2 * (1 - red/255) on a grid of max(size*(1+spacing/10), spacing) ---------- */
   const portraitSrc = (document.querySelector('img[src*="avatar"]') || {}).src;
   $$('[data-framer-name="User Info"] canvas').forEach((cv) => {
     if (cv.style.display === 'none') return;
     const box = cv.parentElement.getBoundingClientRect();
-    if (!box.width) return;
+    if (!box.width || !portraitSrc) return;
     const dpr = Math.min(2, devicePixelRatio || 1), S = Math.round(box.width * dpr);
     cv.width = cv.height = S;
-    const paint = (px, photo) => {
-      const c = cv.getContext('2d'), cell = S / 60, chars = '01<>/{}#+=';
-      c.fillStyle = '#022c22'; c.fillRect(0, 0, S, S);
-      c.font = `${Math.round(cell * 1.5)}px "Geist Mono", monospace`;
-      c.textAlign = 'center'; c.textBaseline = 'middle';
-      for (let y = 0; y < 60; y++) for (let x = 0; x < 60; x++) {
-        const v = px[(y * 60 + x) * 4] / 255, k = (x * 7 + y * 13) % chars.length;
-        if (photo) {
-          const a = Math.min(1, Math.max(0.1, (v - 0.05) * 2.2));
-          c.fillStyle = `rgba(52,211,153,${a})`;
-        } else c.fillStyle = v > 0.5 ? '#34d399' : `rgba(16,185,129,${0.12 + ((x + y) % 5) * 0.03})`;
-        c.fillText(chars[k], (x + 0.5) * cell, (y + 0.5) * cell);
-      }
-    };
-    const mono = () => {
-      const mask = document.createElement('canvas');
-      mask.width = mask.height = 60;
-      const m = mask.getContext('2d');
-      m.fillStyle = '#000'; m.fillRect(0, 0, 60, 60);
-      m.fillStyle = '#fff'; m.font = '700 40px Sora, Poppins, Arial, sans-serif';
-      m.textAlign = 'center'; m.textBaseline = 'middle'; m.fillText('LT', 30, 32);
-      paint(m.getImageData(0, 0, 60, 60).data, false);
-    };
-    mono();
-    if (!portraitSrc) return;
+    const c = cv.getContext('2d');
+    c.fillStyle = 'rgb(3,38,20)'; c.fillRect(0, 0, S, S);
     const img = new Image();
     img.onload = () => {
       try {
-        const mask = document.createElement('canvas');
-        mask.width = mask.height = 60;
-        const m = mask.getContext('2d');
-        m.drawImage(img, 0, 0, 60, 60);
-        const d = m.getImageData(0, 0, 60, 60);
-        for (let i = 0; i < d.data.length; i += 4) d.data[i] = 0.3 * d.data[i] + 0.59 * d.data[i + 1] + 0.11 * d.data[i + 2];
-        paint(d.data, true);
-      } catch (e) { /* keep the monogram */ }
+        const src = document.createElement('canvas');
+        src.width = src.height = S;
+        const g = src.getContext('2d', { willReadFrequently: true });
+        g.drawImage(img, 0, 0, S, S);
+        const px = g.getImageData(0, 0, S, S).data;
+        const k = S / 1024, size = 10 * k, step = Math.max(size * 1.1, 1.1 * k);
+        c.fillStyle = 'rgb(36,203,113)';
+        for (let y = 0; y < S; y += step) for (let x = 0; x < S; x += step) {
+          const r = (size / 2) * (1 - px[(Math.floor(y) * S + Math.floor(x)) * 4] / 255);
+          if (r < 0.15) continue;
+          c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+        }
+      } catch (e) { /* keep the plain fill */ }
     };
     img.src = portraitSrc;
   });

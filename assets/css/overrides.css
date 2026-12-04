@@ -87,4 +87,9 @@ a[aria-label="GitHub"] svg, a[aria-label="Email"] svg { fill: #52525b !important
 [data-framer-name="Menu Items"] > div [data-framer-name="bg"], [data-framer-name="Menu Items"] > div [data-framer-name="Container"] { transition: background-color .3s ease, transform .3s var(--sp); }
 [data-framer-name="Menu Items"] > div:hover [data-framer-name="bg"], [data-framer-name="Menu Items"] > div:hover [data-framer-name="Container"] { background-color: #fafafa !important; }
 [data-framer-name="Menu Items"] > div:active [data-framer-name="bg"], [data-framer-name="Menu Items"] > div:active [data-framer-name="Container"] { transform: scale(.94); }
+/* terminal /compose panel (variant Open) */
+.framer-WxR2j .framer-1rcm6l2 { transition: right .5s var(--sp); }
+.framer-WxR2j .framer-17nhywh { transition: background-color .3s ease, backdrop-filter .3s ease, -webkit-backdrop-filter .3s ease; }
+.framer-WxR2j.compose-open .framer-1rcm6l2 { right: 0 !important; z-index: 5; }
+.framer-WxR2j.compose-open .framer-17nhywh { background-color: rgba(8, 8, 10, .3) !important; backdrop-filter: blur(2px) !important; -webkit-backdrop-filter: blur(2px) !important; cursor: pointer; pointer-events: auto; }
 @media (prefers-reduced-motion: reduce) { [class*="framer-"], .fx-btn { transition: none !important; } }
