@@ -435,8 +435,7 @@ void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); v_uv = p; 
   const setCompose = (open) => {
     if (!term) return;
     term.classList.toggle('compose-open', open);
-    if (open) { const f = $('input[type="email"]', panel); if (f) setTimeout(() => f.focus({ preventScroll: true }), 350); }
-    else if (panel.contains(document.activeElement)) document.activeElement.blur();
+    if (!open && panel.contains(document.activeElement)) document.activeElement.blur();
   };
   const compose = () => (term ? setCompose(true) : mail());
   leaf('click here').forEach((p) => { p.style.cursor = 'pointer'; p.addEventListener('click', compose); });

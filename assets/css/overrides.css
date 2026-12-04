@@ -86,6 +86,9 @@ a[aria-label="GitHub"] svg, a[aria-label="Email"] svg { fill: #52525b !important
 [data-framer-name="Menu Items"] > div [data-framer-name="bg"], [data-framer-name="Menu Items"] > div [data-framer-name="Container"] { transition: background-color .3s ease, transform .3s var(--sp); }
 [data-framer-name="Menu Items"] > div:hover [data-framer-name="bg"], [data-framer-name="Menu Items"] > div:hover [data-framer-name="Container"] { background-color: #fafafa !important; }
 [data-framer-name="Menu Items"] > div:active [data-framer-name="bg"], [data-framer-name="Menu Items"] > div:active [data-framer-name="Container"] { transform: scale(.94); }
+/* FAQ open variant: the +/x icon stays top-aligned next to the question */
+[role="button"][aria-expanded="true"] [data-framer-name="Question"] { align-items: flex-start !important; }
+
 /* pill menu link: a short white line grows in before the label (variant hover: gap 6px, line 8x2, bounce 0 .3s) */
 .framer-Kl1Rj.framer-v-109odh4 { transition: gap .3s ease; }
 .framer-Kl1Rj.framer-v-109odh4:hover { gap: 6px; }
