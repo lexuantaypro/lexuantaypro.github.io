@@ -244,31 +244,95 @@
   }, { threshold: 0.2 });
   if (countIO) counters.forEach((c) => { c.dataset.to = String(parseInt(c.textContent, 10)); if (!reduced) c.firstChild.textContent = '0'; countIO.observe(c); });
 
-  /* ---------- wave background (canvas painted by the Framer runtime in the template) ---------- */
+  /* ---------- wave background: the template's own "Mesh" WebGL2 shader (read from its source), same uniforms ---------- */
+  const FRAG = `#version 300 es
+precision highp float;
+in vec2 v_uv;
+out vec4 fragColor;
+uniform vec2 u_resolution; uniform float u_time, u_pixelRatio;
+uniform float u_amplitude, u_cameraHeight, u_lightIntensity, u_lineBlur, u_lineWidth, u_seed, u_speed, u_tilt, u_zoom;
+uniform vec4 u_backgroundColor, u_lineColor;
+uvec3 hash3(uvec3 v) {
+  v = v * 1664525u + 1013904223u;
+  v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
+  v ^= v >> 16u;
+  v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
+  return v;
+}
+vec3 seedRandom(float s0) {
+  uvec3 s = uvec3(floatBitsToUint(s0), floatBitsToUint(s0 * 1.5 + 7.31), floatBitsToUint(s0 * 2.7 + 13.37));
+  s = hash3(s);
+  return vec3(s) / float(0xFFFFFFFFu);
+}
+void main() {
+  vec2 r = u_resolution; vec2 I = gl_FragCoord.xy;
+  float t = u_time * u_speed;
+  vec3 w, p; vec4 o = vec4(0.0);
+  vec3 seedA = seedRandom(u_seed), seedB = seedRandom(u_seed + 100.0);
+  float seedAngle = seedA.x * 6.2831;
+  mat2 seedRot = mat2(cos(seedAngle), -sin(seedAngle), sin(seedAngle), cos(seedAngle));
+  vec3 seedPhase = seedB * 6.2831;
+  float a = radians(u_tilt);
+  mat3 rot = mat3(1.0, 0.0, 0.0, 0.0, cos(a), sin(a), 0.0, -sin(a), cos(a));
+  float z = 0.0, d = 0.1;
+  vec4 offset = vec4(0.0);
+  for (float i = 0.0; i < 30.0; i++) {
+    vec3 rd = (vec3(I, 0.0) * 2.0 - r.xyy) / r.y * u_zoom;
+    p = z * (rot * rd) + vec3(1.0, u_cameraHeight, 1.0);
+    w = p;
+    vec3 nw = w;
+    nw.xz = seedRot * nw.xz;
+    float f;
+    for (f = 2.0; f <= 3.0; f++) nw += sin(nw.zxy * f + t + seedPhase) / f;
+    w = mix(p, nw, 1.0);
+    d = 0.1 * (p.y + 3.0);
+    z += d;
+    vec4 surface = mix(p, w, u_amplitude).y + offset;
+    vec4 fw = max(fwidth(surface), 0.0001);
+    vec4 pixelDist = abs(surface) / fw;
+    float lw = u_lineWidth * u_pixelRatio;
+    vec4 acc = smoothstep(lw + u_lineBlur, lw, pixelDist) * u_lightIntensity * d;
+    o += acc;
+  }
+  vec4 raw = tanh(o);
+  float lineAlpha = raw.a * u_lineColor.a;
+  fragColor = vec4(mix(u_backgroundColor.rgb, u_lineColor.rgb, lineAlpha), u_backgroundColor.a);
+}`;
+  const VERT = `#version 300 es
+out vec2 v_uv;
+void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); v_uv = p; gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
+  const WAVE_CTA = { u_amplitude: .16, u_cameraHeight: 1.9, u_lightIntensity: 6, u_lineBlur: 1, u_lineWidth: .3, u_seed: 240, u_speed: .2, u_tilt: -42, u_zoom: .48 };
+  const WAVE_HERO = { u_amplitude: .35, u_cameraHeight: 1.8, u_lightIntensity: 2.5, u_lineBlur: 1.5, u_lineWidth: .5, u_seed: 250, u_speed: .2, u_tilt: -40, u_zoom: .4 };
   const waves = $$('canvas').filter((c) => !c.closest('[data-framer-name="User Info"]') && shown(c));
   waves.forEach((cv) => {
-    const ctx = cv.getContext('2d');
-    let w = 0, h = 0, raf = 0, visible = true;
+    const gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'low-power' });
+    if (!gl) return;
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const pr = gl.createProgram();
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG));
+    gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
+    gl.useProgram(pr);
+    gl.bindVertexArray(gl.createVertexArray());
+    const U = (n) => gl.getUniformLocation(pr, n);
+    const P = cv.closest('.framer-1jkrvue-container') ? WAVE_CTA : WAVE_HERO;
+    Object.keys(P).forEach((k) => gl.uniform1f(U(k), P[k]));
+    gl.uniform4f(U('u_backgroundColor'), 1, 1, 1, 1);               /* token 1d70d5c5 = white */
+    gl.uniform4f(U('u_lineColor'), 250 / 255, 250 / 255, 250 / 255, 1); /* token d7473ed9 = #fafafa */
+    let raf = 0, visible = true, ratio = 1;
     const size = () => {
-      const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
-      w = cv.width = Math.round(r.width * d); h = cv.height = Math.round(r.height * d);
+      const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 1.5);
+      ratio = d;
+      cv.width = Math.max(1, Math.round(r.width * d)); cv.height = Math.max(1, Math.round(r.height * d));
+      gl.viewport(0, 0, cv.width, cv.height);
     };
-    const draw = (t) => {
-      ctx.clearRect(0, 0, w, h);
-      const n = 46, k = w / 1200;
-      for (let i = 0; i < n; i++) {
-        const base = (i / (n - 1)) * h, fade = Math.sin((i / (n - 1)) * Math.PI);
-        ctx.beginPath();
-        for (let x = 0; x <= w; x += 12) {
-          const y = base + Math.sin(x / (230 * k) + i * 0.22 + t) * 46 * k + Math.sin(x / (95 * k) - i * 0.4 + t * 1.3) * 11 * k;
-          x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-        }
-        ctx.strokeStyle = `rgba(9,9,11,${0.012 + fade * 0.035})`;
-        ctx.lineWidth = Math.max(1, k);
-        ctx.stroke();
-      }
+    const draw = (sec) => {
+      gl.uniform2f(U('u_resolution'), cv.width, cv.height);
+      gl.uniform1f(U('u_pixelRatio'), ratio);
+      gl.uniform1f(U('u_time'), sec);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
-    const loop = (ms) => { if (visible) draw(ms / 4200); raf = requestAnimationFrame(loop); };
+    const loop = (ms) => { if (visible) draw(ms / 1000); raf = requestAnimationFrame(loop); };
     size(); draw(0);
     addEventListener('resize', () => { size(); draw(0); });
     if (reduced) return;
