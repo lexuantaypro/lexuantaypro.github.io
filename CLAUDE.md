@@ -39,3 +39,12 @@ _template/FolioOS.html   original export; local-only (git-ignored) reference; ne
   label blur-in, wider contact state with email/GitHub buttons on the last section), hero portrait pop-in, FAQ, ASCII portrait
   built from `assets/img/avatar.jpg`. The phone terminal layout is a runtime variant in the template (not in SSR); `overrides.css` approximates it.
   Not re-implemented: the terminal's "compose" overlay, replaced by `mailto:` ("click here" or key C in view).
+
+## Where the effects come from
+
+Browser observation (Playwright) misses exact values; the template's own component modules have them. The live demo
+`https://portfolios-template.framer.website` serves its code as `*.mjs` (listed as `modulepreload` links in its HTML).
+Download them into a scratch folder and read them as text (never execute): variants such as `"<id>-hover":{rotate:13}`,
+springs `{bounce:.2,duration:.55,delay:.08}`, tweens `ease:[.16,1,.3,1]`. Used so far: the Work card hover (module with
+`framer-mBrhK`), FAQ (`Ekh10hmDF`), large button (`uHdQSRRnI`), font/colour picker, pill menu. `overrides.css` holds the
+hover CSS, `main.js` toggles the `hover` class on Work cards, marks `.fx-btn`, and animates FAQ heights.

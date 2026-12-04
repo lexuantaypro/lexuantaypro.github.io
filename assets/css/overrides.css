@@ -50,3 +50,41 @@ a[aria-label="GitHub"] svg, a[aria-label="Email"] svg { fill: #52525b !important
 [data-framer-name="Collapsed"].cta > .pill-cta { display: flex; visibility: visible; }
 [data-framer-name="Collapsed"] { transition: width .45s cubic-bezier(.2,.8,.2,1), height .45s cubic-bezier(.2,.8,.2,1); }
 [data-framer-name="Nav"] .pill-cta a svg { fill: currentColor !important; }
+
+/* ---- hover / press effects: values read from the template's component source ----
+   --sp is a spring easing (bounce .2) generated in main.js; falls back to a gentle overshoot. */
+:root { --sp: cubic-bezier(.34, 1.3, .64, 1); }
+
+/* Work card: side cards fan out, panel drops, three badges pop in above */
+.framer-mBrhK .framer-n2mcnj, .framer-mBrhK .framer-12j8k0j {
+  transition: top .55s var(--sp), right .55s var(--sp), left .55s var(--sp), transform .55s var(--sp) .08s;
+}
+.framer-mBrhK .framer-jc2rcf { transition: top .55s var(--sp); }
+.framer-mBrhK .framer-12kypde { transition: top .6s var(--sp); }
+.framer-mBrhK .framer-16dkqjl { transition: gap .4s var(--sp), top .4s var(--sp), height .4s var(--sp); }
+.framer-mBrhK.hover .framer-n2mcnj { transform: translateY(-50%) rotate(13deg) !important; }
+.framer-mBrhK.hover .framer-12j8k0j { transform: translateY(-50%) rotate(-13deg) !important; }
+.framer-mBrhK [data-framer-name="Badges"] > * { transition: opacity .3s ease, transform .55s var(--sp), filter .3s ease; }
+.framer-mBrhK.hover [data-framer-name="Badges"] > * { opacity: 1 !important; filter: none !important; }
+.framer-mBrhK.hover [data-framer-name="Badges"] > :nth-child(1) { transform: rotate(-6deg) !important; transition-delay: .02s; }
+.framer-mBrhK.hover [data-framer-name="Badges"] > :nth-child(2) { transition-delay: 0s; }
+.framer-mBrhK.hover [data-framer-name="Badges"] > :nth-child(3) { transform: rotate(6deg) !important; transition-delay: .12s; }
+
+/* large buttons: 1.01 on hover, .98 on press, slightly lighter fill */
+.fx-btn { transition: transform .4s var(--sp), background-color .3s ease; }
+.fx-btn:hover { transform: scale(1.01) !important; background-color: #18181b !important; }
+.fx-btn:active { transform: scale(.98) !important; }
+/* terminal "write back" button */
+.framer-1mc5aaa { transition: background-color .3s ease; }
+.framer-1mc5aaa:hover { background-color: #1d1d20 !important; }
+/* pill menu links brighten */
+[data-framer-name="Nav"] [data-framer-name="Menu Links"] a p { transition: color .2s ease; }
+[data-framer-name="Nav"] [data-framer-name="Menu Links"] a:hover p { color: #fff !important; }
+/* hero font / colour picker */
+.framer-z7a4n2 { transition: background .3s ease, transform .3s var(--sp); }
+.framer-z7a4n2:hover { background: radial-gradient(50% 50% at 50% 50%, #f9f9f9 0%, #f9f9f9 100%) !important; }
+.framer-z7a4n2:active { transform: scale(.94); }
+[data-framer-name="Menu Items"] > div [data-framer-name="bg"], [data-framer-name="Menu Items"] > div [data-framer-name="Container"] { transition: background-color .3s ease, transform .3s var(--sp); }
+[data-framer-name="Menu Items"] > div:hover [data-framer-name="bg"], [data-framer-name="Menu Items"] > div:hover [data-framer-name="Container"] { background-color: #fafafa !important; }
+[data-framer-name="Menu Items"] > div:active [data-framer-name="bg"], [data-framer-name="Menu Items"] > div:active [data-framer-name="Container"] { transform: scale(.94); }
+@media (prefers-reduced-motion: reduce) { [class*="framer-"], .fx-btn { transition: none !important; } }

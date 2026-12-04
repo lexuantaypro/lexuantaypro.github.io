@@ -9,6 +9,21 @@
   const textOf = (e) => e.textContent.trim().toLowerCase();
   const leaf = (txt) => $$('p, div, span, h1, h2, h3').filter((e) => !e.children.length && textOf(e) === txt.toLowerCase() && shown(e));
 
+  /* ---------- spring easing: the template uses springs (bounce .2, ~.5s); CSS gets them as linear() ---------- */
+  const springEase = (bounce) => {
+    const z = 1 - bounce, w = 5 / z, wd = w * Math.sqrt(1 - z * z), pts = [];
+    for (let i = 0; i <= 28; i++) {
+      const t = i / 28 * 1.0 * (1 / 1);
+      const x = 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + (z * w / wd) * Math.sin(wd * t));
+      pts.push(+x.toFixed(4));
+    }
+    pts[pts.length - 1] = 1;
+    return `linear(${pts.join(', ')})`;
+  };
+  if (window.CSS && CSS.supports('transition-timing-function', 'linear(0, 1)')) {
+    document.documentElement.style.setProperty('--sp', springEase(0.2));
+  }
+
   /* ---------- sections (the eyebrow text identifies each one) ---------- */
   const SECTIONS = [
     { key: 'top',      label: 0 },
@@ -163,15 +178,26 @@
     const ans = content && content.children[1];
     const plus = item.querySelector('[data-framer-name="Plus"]');
     if (!ans) return;
-    ans.style.transition = 'opacity .3s ease, filter .3s ease';
+    ans.style.transition = 'opacity .5s cubic-bezier(.16,1,.3,1), filter .5s cubic-bezier(.16,1,.3,1)';
     ans.style.position = open ? 'relative' : '';
     ans.style.top = open ? 'auto' : '';
     ans.style.bottom = open ? 'auto' : '';
     ans.style.marginTop = open ? '8px' : '';
     ans.style.opacity = open ? '1' : '0';
     ans.style.filter = ans.style.webkitFilter = open ? 'blur(0px)' : 'blur(8px)';
-    if (plus) { plus.style.transition = 'transform .3s ease'; plus.style.transform = open ? 'rotate(45deg)' : 'none'; }
+    if (plus) { plus.style.transition = 'transform .6s var(--sp)'; plus.style.transform = open ? 'rotate(45deg)' : 'none'; }
     item.setAttribute('aria-expanded', String(open));
+  };
+  /* the item grows / shrinks with the template's 0.5s expo-out tween instead of jumping */
+  const animateHeight = (item, change) => {
+    if (reduced || !item.animate) { change(); return; }
+    const h0 = item.getBoundingClientRect().height;
+    change();
+    const h1 = item.getBoundingClientRect().height;
+    if (Math.abs(h1 - h0) < 1) return;
+    item.style.overflow = 'hidden';
+    const a = item.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 500, easing: 'cubic-bezier(.16,1,.3,1)' });
+    a.onfinish = a.oncancel = () => { item.style.overflow = ''; };
   };
   items.forEach((item) => {
     const q = item.querySelector('[data-framer-name="Question"]');
@@ -180,9 +206,23 @@
     item.setAttribute('aria-expanded', 'false');
     q.addEventListener('click', () => {
       const open = item.getAttribute('aria-expanded') !== 'true';
-      items.forEach((o) => { if (o !== item && shown(o) === shown(item)) setFaq(o, false); });
-      setFaq(item, open);
+      items.forEach((o) => { if (o !== item && shown(o) === shown(item)) animateHeight(o, () => setFaq(o, false)); });
+      animateHeight(item, () => setFaq(item, open));
     });
+  });
+
+  /* ---------- hover / press effects ---------- */
+  /* Work cards: the template flips a "hover" variant; the CSS for it is in the page, the class is not. */
+  $$('a[data-framer-name="Primary"].framer-mBrhK').forEach((card) => {
+    card.addEventListener('mouseenter', () => card.classList.add('hover'));
+    card.addEventListener('mouseleave', () => card.classList.remove('hover'));
+    card.addEventListener('focus', () => card.classList.add('hover'));
+    card.addEventListener('blur', () => card.classList.remove('hover'));
+  });
+  /* large icon buttons (hero / FAQ / CTA): lift on hover, press on click */
+  $$('[data-framer-name="Large + Icon"]').forEach((b) => {
+    const wrap = b.querySelector('[data-framer-name="Button"]') || b;
+    wrap.classList.add('fx-btn');
   });
 
   /* ---------- counters ---------- */
