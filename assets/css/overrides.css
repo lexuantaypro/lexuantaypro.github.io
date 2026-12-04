@@ -107,4 +107,13 @@ a[aria-label="GitHub"] svg, a[aria-label="Email"] svg { fill: #52525b !important
   .framer-WxR2j.compose-open .framer-1rcm6l2 { opacity: 1; transform: none; pointer-events: auto; }
   .framer-WxR2j.compose-open { min-height: 818px; }
 }
+/* remaining whileHover variants from the template: icons lift 4px (spring .3, bounce .2), FAQ avatar tilts -10deg, footer features scale 1.02 / 1.04 */
+.framer-vz7vqy, .framer-1xv8r7t, .framer-1ayf7pz, .framer-d3jli3, .framer-o7wge2, .framer-15mvxyv { transition: transform .3s var(--sp); }
+.framer-vz7vqy:hover, .framer-1xv8r7t:hover, .framer-1ayf7pz:hover, .framer-d3jli3:hover, .framer-o7wge2:hover, .framer-15mvxyv:hover { transform: translateY(-4px) !important; }
+.framer-a5kwqo { transition: transform .4s var(--sp); }
+.framer-a5kwqo:hover { transform: rotate(-10deg) !important; }
+.framer-le2y0c { transition: transform .4s var(--sp); }
+.framer-le2y0c:hover { transform: scale(1.02) !important; }
+.framer-uantv9 { transition: transform .4s var(--sp); }
+.framer-uantv9:hover { transform: scale(1.04) !important; }
 @media (prefers-reduced-motion: reduce) { [class*="framer-"], .fx-btn { transition: none !important; } }
