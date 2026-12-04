@@ -2,3 +2,4 @@ _template/
 .DS_Store
 .playwright-mcp/
 /avatar.JPG
+.serena/
