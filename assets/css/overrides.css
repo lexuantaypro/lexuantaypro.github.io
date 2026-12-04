@@ -24,7 +24,7 @@ a[aria-label="GitHub"] svg, a[aria-label="Email"] svg { fill: #52525b !important
 [data-framer-name="Nav"] a[aria-label] svg { fill: #e4e4e7 !important; }
 
 /* footer credit: drop the Framer logo */
-[data-framer-name="Framer"] { display: none !important; }
+.framer-15g28az { display: none !important; }
 
 /* phone: the template swaps in a taller terminal layout at runtime; let the SSR one grow with its content */
 @media (max-width: 809.98px) {
@@ -132,4 +132,14 @@ a[aria-label="GitHub"] svg, a[aria-label="Email"] svg { fill: #52525b !important
 [data-framer-name="Question"], [data-framer-name="Question Closed"] > [data-framer-name="Question"] { transition: transform .4s var(--sp), background-color .3s ease, box-shadow .3s ease; }
 [data-framer-name="Question Closed"]:hover > [data-framer-name="Question"] { background-color: #f4f4f5 !important; }
 [data-framer-name="Question Closed"]:active > [data-framer-name="Question"] { transform: scale(.99); }
+/* default for frames that have no hover of their own in the template: a gentle zoom (1.02), spring .4 bounce .2
+   Quality / Iterations / Pricing cards, stat cards, Testimonials, Plan tier halves, "More questions?" */
+.framer-HuDpg, .framer-bqHHq, .framer-UElCn, .framer-yMB9Z, .framer-gFreM, .framer-1vhae64, .framer-i9vt6g, .framer-1khg8zl { transition: transform .4s var(--sp); }
+.framer-HuDpg:hover, .framer-bqHHq:hover, .framer-UElCn:hover, .framer-yMB9Z:hover, .framer-gFreM:hover, .framer-1vhae64:hover, .framer-i9vt6g:hover, .framer-1khg8zl:hover { transform: scale(1.02) !important; z-index: 2; }
 @media (prefers-reduced-motion: reduce) { [class*="framer-"], .fx-btn { transition: none !important; } }
+
+/* Plan tier ("Stack that ships"): every feature chip lifts its icon on hover (template does it for one icon), chips press gently */
+[data-framer-name="Plan tier"] [data-framer-name="Feature"] > [data-framer-name]:first-child { transition: transform .3s var(--sp); }
+[data-framer-name="Plan tier"] [data-framer-name="Feature"]:hover > [data-framer-name]:first-child { transform: translateY(-4px) !important; }
+[data-framer-name="Plan tier"] [data-framer-name="Feature"] { transition: transform .4s var(--sp); }
+[data-framer-name="Plan tier"] [data-framer-name="Feature"]:active { transform: scale(.97); }
