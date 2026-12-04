@@ -529,6 +529,8 @@ void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); v_uv = p; 
      lc(): linear falloff within 120px, scaleMax 1.6, spring mass .08 / stiffness 480 / damping 33.6 (bar +4); quote fades 250ms, y +-6.
      Idle autoplay: the bulge follows the active avatar and the quote advances every 3.6s until the visitor touches the dock. */
   const svgAv = (bg, txt, size) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'><rect width='400' height='400' fill='${bg}'/><text x='200' y='200' font-family='Sora,Poppins,Arial,sans-serif' font-weight='700' font-size='${size}' text-anchor='middle' dominant-baseline='central' fill='#ffffff'>${txt}</text></svg>`);
+  /* a11y: headings skip levels in the template (h1 -> h5); flatten to a valid order */
+  $$('h4,h5,h6').forEach((h) => h.setAttribute('aria-level', '3'));
   const DOCK = [
     { q: 'Recommended for Department Head promotion by my direct manager. Pioneer of Vietnam’s and Asia’s first Thought Machine Vault Core live.', n: 'HDBank', r: 'Sep 2025' },
     { q: 'C# / .NET Core / ASP.NET for 7+ years, across core banking at Eximbank, ACB and HDBank.', n: '.NET', r: '7+ years in production' },
@@ -554,6 +556,7 @@ void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); v_uv = p; 
     const items = [...track.children];
     const n = items.length;
     const btns = items.map((i) => i.querySelector('button'));
+    items.forEach((it, i) => { const b = it.querySelector('button'); if (b && DOCK[i]) b.setAttribute('aria-label', DOCK[i].n + ' — ' + DOCK[i].r); });
     const dots = items.map((i) => i.querySelector('span'));
     const accent = btns[0].style.borderColor || '#fff';
     const dotCol = dots[0].style.background || '#fff';

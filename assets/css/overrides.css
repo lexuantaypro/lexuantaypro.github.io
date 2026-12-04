@@ -162,3 +162,7 @@ a[aria-label="GitHub"] svg, a[aria-label="Email"] svg { fill: #52525b !important
 [data-team] .n-lo, [data-team] .n-hi { background: linear-gradient(110deg, #fff 35%, #fda4af 48%, #fff 62%) 0 0 / 260% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; animation: shimmer 3.4s linear infinite; font-variant-numeric: tabular-nums; }
 [data-team] .n-plus { margin-left: 2px; color: #fb7185; -webkit-text-fill-color: #fb7185; display: inline-block; transform-origin: 50% 70%; animation: plusPop 1.8s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { [data-team] .n-lo, [data-team] .n-hi { animation: none; background: none; -webkit-text-fill-color: #fff; color: #fff; } [data-team] .n-plus { animation: none; } }
+
+/* a11y contrast */
+.framer-z25u9g p.framer-text,.framer-1cxft9e p.framer-text{--framer-text-color:#a1a1aa!important;color:#a1a1aa!important}
+a.framer-styles-preset-6jlmd6{--framer-link-text-color:#006bbd!important;color:#006bbd!important}
