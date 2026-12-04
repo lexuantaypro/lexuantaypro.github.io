@@ -49,3 +49,5 @@ Download them into a scratch folder and read them as text (never execute): varia
 springs `{bounce:.2,duration:.55,delay:.08}`, tweens `ease:[.16,1,.3,1]`. Used so far: the Work card hover (module with
 `framer-mBrhK`), FAQ (`Ekh10hmDF`), large button (`uHdQSRRnI`), font/colour picker, pill menu. `overrides.css` holds the
 hover CSS, `main.js` toggles the `hover` class on Work cards, marks `.fx-btn`, and animates FAQ heights.
+
+- "Proven track record" dock (template custom component `dc`): `main.js` re-implements the macOS-style magnification (falloff 120px, max 1.6, spring mass .08/stiffness 480) and click-to-switch quote card using CV facts per chip (no invented testimonials). Spring needs >=32 substeps/frame or it diverges.

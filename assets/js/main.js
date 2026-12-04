@@ -523,4 +523,98 @@ void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); v_uv = p; 
     if (!box) return;
     Object.assign(box.style, { display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap', width: 'auto' });
   });
+
+  /* ---------- "Proven track record" dock (template custom component): macOS-style magnification + quote switching ----------
+     lc(): linear falloff within 120px, scaleMax 1.6, spring mass .08 / stiffness 480 / damping 33.6 (bar +4); quote fades 250ms, y +-6. */
+  const DOCK = [
+    { q: 'Recommended for Department Head promotion by my direct manager. Pioneer of Vietnam’s and Asia’s first Thought Machine Vault Core live.', n: 'HDBank', r: 'Sep 2025' },
+    { q: 'C# / .NET Core / ASP.NET for 7+ years, across core banking at Eximbank, ACB and HDBank.', n: '.NET', r: '7+ years in production' },
+    { q: 'Kafka as the core data backbone: event schemas, consumer groups and pipelines for Card & Deposit.', n: 'Kafka', r: 'Event-driven' },
+    { q: 'Oracle PL/SQL packages, procedures and functions for the Card module on a production system serving 9,000+ users.', n: 'Oracle · PostgreSQL', r: 'Databases' },
+    { q: 'Docker / K8s and CI/CD as part of the delivery lifecycle of the Vault Core deployment.', n: 'Docker / K8s', r: 'Cloud & DevOps' },
+  ];
+  const FC = 120, PC = 1.5, SMAX = 1.6, BASE = 48, GAP = 16, PADX = 16;
+  const lc = (x, c, r) => { if (!isFinite(x)) return 1; const d = Math.abs(x - c); return d >= FC ? 1 : 1 + (r - 1) * (1 - d / FC); };
+  $$('.framer-1vbojzv-container').forEach((root) => {
+    const bar = root.querySelector(':scope > div > div > div');
+    const track = bar && bar.firstElementChild;
+    const quoteBox = root.querySelector(':scope > div > div:last-child > div');
+    if (!bar || !track || !quoteBox) return;
+    const items = [...track.children];
+    const n = items.length;
+    const btns = items.map((i) => i.querySelector('button'));
+    const dots = items.map((i) => i.querySelector('span'));
+    const accent = btns[0].style.borderColor || '#fff';
+    const dotCol = dots[0].style.background || '#fff';
+    const touch = matchMedia('(hover: none), (pointer: coarse)').matches;
+    const smax = touch ? 1 : SMAX, v = smax * PC;
+    const base = BASE + (n - 1) * (BASE + GAP) + 2 * PADX;
+    const quoteEl = quoteBox.querySelector('p');
+    const avatar = quoteBox.querySelector('img');
+    const nameEl = avatar.nextElementSibling.children[0], roleEl = avatar.nextElementSibling.children[1];
+    let active = 0, mx = Infinity, left = 0, raf = 0, last = 0;
+    const st = { w: base, s: items.map(() => 1 / v), x: items.map(() => 0) }, vel = { w: 0, s: items.map(() => 0), x: items.map(() => 0) };
+    const target = () => {
+      const t = { s: [], x: [], w: 0 }; let tot = 0;
+      const ex = items.map((_, i) => BASE * (lc(mx, i * (BASE + GAP) + BASE / 2, smax) - 1));
+      ex.forEach((e) => { tot += e; });
+      items.forEach((_, i) => {
+        t.s.push(lc(mx, i * (BASE + GAP) + BASE / 2, smax) / v);
+        let b = 0; for (let k = 0; k < i; k++) b += ex[k];
+        t.x.push(isFinite(mx) ? b + ex[i] / 2 - tot / 2 : 0);
+      });
+      t.w = base + tot; return t;
+    };
+    const k = 480, m = .08, c = 36 - .1 * 24;
+    const step = (cur, vl, to, dt, damp) => { const a = (-k * (cur - to) - damp * vl) / m; vl += a * dt; return [cur + vl * dt, vl]; };
+    const apply = () => {
+      bar.style.width = st.w + 'px';
+      items.forEach((it, i) => { it.style.transform = `translateX(${st.x[i]}px)`; btns[i].style.scale = st.s[i]; });
+    };
+    const tick = (now) => {
+      const dt0 = Math.min(.032, (now - last) / 1000 || .016); last = now;
+      const t = target(); let moving = false;
+      for (let sub = 0; sub < 32; sub++) {
+        const dt = dt0 / 32;
+        [st.w, vel.w] = step(st.w, vel.w, t.w, dt, c + 4);
+        for (let i = 0; i < n; i++) {
+          [st.s[i], vel.s[i]] = step(st.s[i], vel.s[i], t.s[i], dt, c);
+          [st.x[i], vel.x[i]] = step(st.x[i], vel.x[i], t.x[i], dt, c);
+        }
+      }
+      if (Math.abs(st.w - t.w) > .02 || Math.abs(vel.w) > .02) moving = true;
+      for (let i = 0; i < n && !moving; i++) if (Math.abs(st.s[i] - t.s[i]) > 1e-4 || Math.abs(vel.s[i]) > 1e-3 || Math.abs(st.x[i] - t.x[i]) > .02) moving = true;
+      apply();
+      raf = moving ? requestAnimationFrame(tick) : 0;
+    };
+    const kick = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+    if (!reduced && !touch) {
+      bar.addEventListener('mouseenter', () => { left = track.getBoundingClientRect().left; });
+      bar.addEventListener('mousemove', (e) => { mx = e.clientX - left; kick(); });
+      bar.addEventListener('mouseleave', () => { mx = Infinity; kick(); });
+    }
+    const setActive = (i) => {
+      btns.forEach((b, j) => { b.style.borderColor = j === i ? accent : 'transparent'; });
+      dots.forEach((d, j) => { d.style.background = j === i ? dotCol : 'transparent'; });
+    };
+    let swapT = 0;
+    btns.forEach((b, i) => b.addEventListener('click', () => {
+      if (i === active) return;
+      active = i; setActive(i);
+      const d = DOCK[i]; if (!d) return;
+      clearTimeout(swapT);
+      const box = quoteBox;
+      box.style.transition = 'opacity .25s ease, transform .25s ease';
+      box.style.opacity = '0'; box.style.transform = 'translateY(-6px)';
+      swapT = setTimeout(() => {
+        quoteEl.textContent = '“' ? d.q : d.q;
+        nameEl.textContent = d.n; roleEl.textContent = d.r;
+        avatar.src = btns[i].querySelector('img').src;
+        box.style.transition = 'none'; box.style.transform = 'translateY(6px)';
+        void box.offsetWidth;
+        box.style.transition = 'opacity .25s ease, transform .25s ease';
+        box.style.opacity = '1'; box.style.transform = 'none';
+      }, reduced ? 0 : 250);
+    }));
+  });
 })();
