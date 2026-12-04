@@ -546,8 +546,7 @@ void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); v_uv = p; 
     const dots = items.map((i) => i.querySelector('span'));
     const accent = btns[0].style.borderColor || '#fff';
     const dotCol = dots[0].style.background || '#fff';
-    const touch = matchMedia('(hover: none), (pointer: coarse)').matches;
-    const smax = touch ? 1 : SMAX, v = smax * PC;
+    const smax = SMAX, v = smax * PC;
     const base = BASE + (n - 1) * (BASE + GAP) + 2 * PADX;
     const quoteEl = quoteBox.querySelector('p');
     const avatar = quoteBox.querySelector('img');
@@ -588,10 +587,14 @@ void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); v_uv = p; 
       raf = moving ? requestAnimationFrame(tick) : 0;
     };
     const kick = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
-    if (!reduced && !touch) {
-      bar.addEventListener('mouseenter', () => { left = track.getBoundingClientRect().left; });
-      bar.addEventListener('mousemove', (e) => { mx = e.clientX - left; kick(); });
-      bar.addEventListener('mouseleave', () => { mx = Infinity; kick(); });
+    if (!reduced) {
+      bar.style.touchAction = 'pan-y';
+      bar.addEventListener('pointerenter', () => { left = track.getBoundingClientRect().left; });
+      bar.addEventListener('pointerdown', () => { left = track.getBoundingClientRect().left; });
+      bar.addEventListener('pointermove', (e) => { mx = e.clientX - left; kick(); });
+      bar.addEventListener('pointerleave', () => { mx = Infinity; kick(); });
+      bar.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') { mx = Infinity; kick(); } });
+      bar.addEventListener('pointercancel', () => { mx = Infinity; kick(); });
     }
     const setActive = (i) => {
       btns.forEach((b, j) => { b.style.borderColor = j === i ? accent : 'transparent'; });
@@ -616,5 +619,17 @@ void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); v_uv = p; 
         box.style.opacity = '1'; box.style.transform = 'none';
       }, reduced ? 0 : 250);
     }));
+  });
+
+  /* ---------- Quality card images: finger press / slide zooms the image under it (what hover does on desktop) ---------- */
+  $$('.framer-i08rq').forEach((img) => {
+    const wrap = img.closest('[data-framer-name="Images"]');
+    if (!wrap || wrap.dataset.th) return;
+    wrap.dataset.th = '1';
+    const set = (t) => { $$('.framer-i08rq.th', wrap).forEach((n) => { if (n !== t) n.classList.remove('th'); }); if (t) t.classList.add('th'); };
+    const at = (e) => { const el = document.elementFromPoint(e.clientX, e.clientY); return el && el.closest && el.closest('.framer-i08rq'); };
+    wrap.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') set(at(e)); });
+    wrap.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' && e.buttons) set(at(e)); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((n) => wrap.addEventListener(n, (e) => { if (e.pointerType !== 'mouse') set(null); }));
   });
 })();

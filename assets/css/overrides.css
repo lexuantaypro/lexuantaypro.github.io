@@ -116,4 +116,20 @@ a[aria-label="GitHub"] svg, a[aria-label="Email"] svg { fill: #52525b !important
 .framer-le2y0c:hover { transform: scale(1.02) !important; }
 .framer-uantv9 { transition: transform .4s var(--sp); }
 .framer-uantv9:hover { transform: scale(1.04) !important; }
+/* Quality card images (component "Image": Left / Center / Right): hover scale 1.04, rotate -4 / 0 / 4, spring .4 bounce .2.
+   .th = touch/slide hover set from main.js so the phone gets the same zoom. */
+.framer-i08rq .framer-j0a1y { transition: transform .4s var(--sp); touch-action: pan-y; }
+.framer-i08rq.framer-v-1mljs7l:hover .framer-j0a1y, .framer-i08rq.framer-v-1mljs7l.th .framer-j0a1y { transform: rotate(-4deg) scale(1.04) !important; }
+.framer-i08rq.framer-v-1b802jd:hover .framer-j0a1y, .framer-i08rq.framer-v-1b802jd.th .framer-j0a1y { transform: scale(1.04) !important; }
+.framer-i08rq.framer-v-12o7510:hover .framer-j0a1y, .framer-i08rq.framer-v-12o7510.th .framer-j0a1y { transform: rotate(4deg) scale(1.04) !important; }
+.framer-i08rq:hover { z-index: 3; }
+/* Iterations tabs (component Myh3X, default): hover fill #f4f4f5, radius 8 */
+.framer-Myh3X.framer-v-1blp40a { transition: background-color .4s var(--sp); }
+.framer-Myh3X.framer-v-1blp40a:hover { background-color: rgb(244, 244, 245) !important; }
+/* FAQ rows / avatar / feature: also respond to press so touch screens get the same feedback */
+.framer-a5kwqo:active { transform: rotate(-10deg) !important; }
+.framer-15mvxyv:active { transform: translateY(-4px) !important; }
+[data-framer-name="Question"], [data-framer-name="Question Closed"] > [data-framer-name="Question"] { transition: transform .4s var(--sp), background-color .3s ease, box-shadow .3s ease; }
+[data-framer-name="Question Closed"]:hover > [data-framer-name="Question"] { background-color: #f4f4f5 !important; }
+[data-framer-name="Question Closed"]:active > [data-framer-name="Question"] { transform: scale(.99); }
 @media (prefers-reduced-motion: reduce) { [class*="framer-"], .fx-btn { transition: none !important; } }
