@@ -22,3 +22,6 @@ html { scroll-behavior: smooth; }
 /* social glyphs: dark on the white footer, light inside the dark pill menu */
 a[aria-label="GitHub"] svg, a[aria-label="Email"] svg { fill: #09090b !important; }
 [data-framer-name="Nav"] a[aria-label] svg { fill: #e4e4e7 !important; }
+
+/* footer credit: drop the Framer logo */
+[data-framer-name="Footer"] [data-framer-name="Framer"] { display: none !important; }
