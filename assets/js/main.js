@@ -322,7 +322,7 @@ void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); v_uv = p; 
     gl.uniform4f(U('u_lineColor'), 250 / 255, 250 / 255, 250 / 255, 1); /* token d7473ed9 = #fafafa */
     let raf = 0, visible = true, ratio = 1;
     const size = () => {
-      const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 1.5);
+      const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 1);
       ratio = d;
       cv.width = Math.max(1, Math.round(r.width * d)); cv.height = Math.max(1, Math.round(r.height * d));
       gl.viewport(0, 0, cv.width, cv.height);
@@ -333,7 +333,8 @@ void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); v_uv = p; 
       gl.uniform1f(U('u_time'), sec);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
-    const loop = (ms) => { if (visible) draw(ms / 1000); raf = requestAnimationFrame(loop); };
+    let lastT = 0;
+    const loop = (ms) => { raf = requestAnimationFrame(loop); if (!visible || ms - lastT < 32) return; lastT = ms; draw(ms / 1000); };
     size(); draw(0);
     addEventListener('resize', () => { size(); draw(0); });
     if (reduced) return;

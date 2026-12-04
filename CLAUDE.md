@@ -15,7 +15,7 @@ text/images replaced. It is not hand-written. No build, no package.json, no test
 index.html               template markup + CSS, new content (three breakpoint copies of every section)
 assets/css/overrides.css static replacements for Framer appear-animations
 assets/js/main.js        re-implements the runtime: sticky pill (label per section, progress ring, menu),
-                         hero/footer waves (the template's own WebGL2 "Mesh" shader; uniforms read from `shared-lib.*.mjs`) + font/colour picker, FAQ accordion, terminal typing, counters, ASCII "LT" portrait on the template canvas
+                         hero/footer waves (the template's own WebGL2 "Mesh" shader, capped at dpr 1 and ~30 fps for speed; uniforms read from `shared-lib.*.mjs`) + font/colour picker, FAQ accordion, terminal typing, counters, ASCII "LT" portrait on the template canvas
 _template/FolioOS.html   original export; local-only (git-ignored) reference; never edit or link to it
 ```
 
