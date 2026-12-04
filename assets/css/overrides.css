@@ -72,7 +72,7 @@ a[aria-label="GitHub"] svg, a[aria-label="Email"] svg { fill: #52525b !important
 /* large buttons: 1.01 on hover, .98 on press, slightly lighter fill */
 .fx-btn { transition: transform .4s var(--sp), background-color .3s ease; }
 .fx-btn:hover { transform: scale(1.01) !important; background-color: #18181b !important; }
-.fx-btn:active { transform: scale(.98) !important; }
+.fx-btn:active { transform: scale(.98) !important; background-color: #09090b !important; } /* pressed variant = scale only; fill falls back to base */
 /* terminal "write back" button */
 .framer-1mc5aaa { transition: background-color .3s ease; }
 .framer-1mc5aaa:hover { background-color: #1d1d20 !important; }
