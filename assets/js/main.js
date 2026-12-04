@@ -235,7 +235,7 @@
         const item = e.target.closest('[data-framer-name="Menu Items"] > div');
         if (item) {
           const name = item.getAttribute('data-framer-name') || item.children[0].getAttribute('data-framer-name');
-          if (bi === 0) { hello.style.fontFamily = `${FONTS[name]}, ${baseFont}`; } else { hello.style.color = COLORS[name] || baseColor; }
+          if (bi === 0) { hello.style.fontFamily = `${FONTS[name]}, ${baseFont}`; } else { const c = COLORS[name] || baseColor; hello.style.setProperty('--framer-text-color', c); hello.style.setProperty('color', c, 'important'); }
           if (stack) setShown(stack, name);
           toggle(box, false);
           e.stopPropagation();
