@@ -395,6 +395,10 @@ void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); v_uv = p; 
         c.style.transition = 'opacity .2s ease, filter .2s ease';
         c.style.opacity = open ? '1' : c.style.opacity; c.style.filter = c.style.webkitFilter = open ? 'blur(0px)' : c.style.filter;
       });
+      if (boxes.indexOf(box) === 0) { /* variant "Open" of the font picker reads "my bio" in the template */
+        const lab = $$('p', m).find((p) => /^(font family|my bio)$/i.test(p.textContent.trim()));
+        if (lab) lab.textContent = open ? 'my bio' : 'Font Family';
+      }
       m.style.pointerEvents = open ? 'auto' : 'none';
       m.style.visibility = open ? 'visible' : 'hidden';
     };
