@@ -632,4 +632,25 @@ void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); v_uv = p; 
     wrap.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' && e.buttons) set(at(e)); });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach((n) => wrap.addEventListener(n, (e) => { if (e.pointerType !== 'mouse') set(null); }));
   });
+
+  /* ---------- smooth approach to the footer: FAQ rows rise in with a stagger ---------- */
+  if (!reduced && 'IntersectionObserver' in window) {
+    const rise = (el, delay) => {
+      el.style.opacity = '0'; el.style.transform = 'translateY(18px)'; el.style.willChange = 'opacity, transform';
+      el.dataset.rise = '1'; el.dataset.rd = delay;
+    };
+    const rows = $$('[data-framer-name="Question Closed"], [data-framer-name="Question Open"]').map((q) => q.closest('[class*="-container"]') || q);
+    const groups = new Map();
+    rows.forEach((r) => { const k = r.parentElement; (groups.get(k) || groups.set(k, []).get(k)).push(r); });
+    groups.forEach((list) => list.forEach((r, i) => rise(r, i * 70)));
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const el = e.target; io.unobserve(el);
+      el.style.transition = 'opacity .6s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1)';
+      el.style.transitionDelay = (el.dataset.rd || 0) + 'ms';
+      el.style.opacity = '1'; el.style.transform = 'none';
+      setTimeout(() => { el.style.transition = ''; el.style.transitionDelay = ''; el.style.willChange = ''; }, 900 + +(el.dataset.rd || 0));
+    }), { threshold: 0.15 });
+    $$('[data-rise]').forEach((el) => io.observe(el));
+  }
 })();
