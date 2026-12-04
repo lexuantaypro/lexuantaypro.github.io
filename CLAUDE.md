@@ -15,7 +15,7 @@ text/images replaced. It is not hand-written. No build, no package.json, no test
 index.html               template markup + CSS, new content (three breakpoint copies of every section)
 assets/css/overrides.css static replacements for Framer appear-animations
 assets/js/main.js        re-implements the runtime: sticky pill (label per section, progress ring, menu),
-                         FAQ accordion, terminal typing, counters, ASCII "LT" portrait on the template canvas
+                         hero waves + font/colour picker, FAQ accordion, terminal typing, counters, ASCII "LT" portrait on the template canvas
 _template/FolioOS.html   original export; local-only (git-ignored) reference; never edit or link to it
 ```
 
@@ -35,5 +35,5 @@ _template/FolioOS.html   original export; local-only (git-ignored) reference; ne
 - Text edits in `index.html`: every string exists once per breakpoint (desktop/tablet/phone); replace all copies.
 - Framer inline styles set `opacity:0`/blur and absolute `top`/`bottom` on animated elements; when toggling state in
   JS, also reset `top`, `bottom` and `filter` (see the pill labels and FAQ answers in `main.js`).
-- Not re-implemented: the hero font/colour picker widget (visual only). The terminal's "compose" overlay is
-  replaced by `mailto:` ("click here" or key C while the terminal is in view).
+- Re-implemented in `main.js`: hero wave canvas, font/colour picker (swaps Framer variant classes), pill, FAQ.
+  Not re-implemented: the terminal's "compose" overlay, replaced by `mailto:` ("click here" or key C in view).

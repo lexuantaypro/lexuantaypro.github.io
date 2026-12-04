@@ -7,7 +7,7 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const shown = (e) => e.getClientRects().length > 0;
   const textOf = (e) => e.textContent.trim().toLowerCase();
-  const leaf = (txt) => $$('p, div, span').filter((e) => !e.children.length && textOf(e) === txt.toLowerCase() && shown(e));
+  const leaf = (txt) => $$('p, div, span, h1, h2, h3').filter((e) => !e.children.length && textOf(e) === txt.toLowerCase() && shown(e));
 
   /* ---------- sections (the eyebrow text identifies each one) ---------- */
   const SECTIONS = [
@@ -152,6 +152,100 @@
     });
   }, { threshold: 0.2 });
   if (countIO) counters.forEach((c) => { c.dataset.to = String(parseInt(c.textContent, 10)); if (!reduced) c.firstChild.textContent = '0'; countIO.observe(c); });
+
+  /* ---------- wave background (canvas painted by the Framer runtime in the template) ---------- */
+  const waves = $$('canvas').filter((c) => !c.closest('[data-framer-name="User Info"]') && shown(c));
+  waves.forEach((cv) => {
+    const ctx = cv.getContext('2d');
+    let w = 0, h = 0, raf = 0, visible = true;
+    const size = () => {
+      const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+      w = cv.width = Math.round(r.width * d); h = cv.height = Math.round(r.height * d);
+    };
+    const draw = (t) => {
+      ctx.clearRect(0, 0, w, h);
+      const n = 46, k = w / 1200;
+      for (let i = 0; i < n; i++) {
+        const base = (i / (n - 1)) * h, fade = Math.sin((i / (n - 1)) * Math.PI);
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 12) {
+          const y = base + Math.sin(x / (170 * k) + i * 0.35 + t) * 22 * k + Math.sin(x / (61 * k) - i * 0.5 + t * 1.3) * 7 * k;
+          x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+        }
+        ctx.strokeStyle = `rgba(9,9,11,${0.012 + fade * 0.035})`;
+        ctx.lineWidth = Math.max(1, k);
+        ctx.stroke();
+      }
+    };
+    const loop = (ms) => { if (visible) draw(ms / 4200); raf = requestAnimationFrame(loop); };
+    size(); draw(0);
+    addEventListener('resize', () => { size(); draw(0); });
+    if (reduced) return;
+    new IntersectionObserver((es) => { visible = es[0].isIntersecting; }).observe(cv);
+    raf = requestAnimationFrame(loop);
+  });
+
+  /* ---------- hero font / colour picker ---------- */
+  const editor = $$('[data-framer-name="Text Editor"]').find(shown);
+  const hello = leaf("hello, i'm tay")[0];
+  if (editor && hello) {
+    const FONTS = { 'Gemunu Libre': '"Gemunu Libre"', Poppins: 'Poppins', Satoshi: 'Satoshi', Sora: 'Sora' };
+    const COLORS = { Black: '#09090b', Red: '#f43f5e', Blue: '#4338ca', Green: '#047857' };
+    const boxes = $$('[data-framer-name="Closed"]', editor);
+    const baseFont = getComputedStyle(hello).fontFamily, baseColor = getComputedStyle(hello).color;
+    const setShown = (stack, name) => {
+      [...stack.children].forEach((c) => {
+        const on = c.getAttribute('data-framer-name') === name;
+        c.style.top = '50%'; c.style.bottom = 'auto'; c.style.transform = 'translateY(-50%)';
+        c.style.opacity = on ? '1' : '0'; c.style.filter = 'none';
+      });
+    };
+    const menuOf = (box) => box.children[1];
+    const VARIANTS = [['framer-v-1j87kzb', 'framer-v-14jbift'], ['framer-v-1mqnpbk', 'framer-v-1a094ye']];
+    const toggle = (box, open) => {
+      const m = menuOf(box);
+      if (!m) return;
+      const v = VARIANTS[boxes.indexOf(box)];
+      if (v) { box.classList.toggle(v[0], !open); box.classList.toggle(v[1], open); }
+      m.style.transition = 'opacity .2s ease';
+      m.style.opacity = open ? '1' : '0';
+      m.style.transform = open ? 'translateX(-50%) scale(1)' : 'translateX(-50%) scale(0.3)';
+      m.style.filter = m.style.webkitFilter = 'none';
+      $$('[style*="blur"], [style*="opacity:0"], [style*="opacity: 0"]', m).forEach((c) => {
+        c.style.transition = 'opacity .2s ease, filter .2s ease';
+        c.style.opacity = open ? '1' : c.style.opacity; c.style.filter = c.style.webkitFilter = open ? 'blur(0px)' : c.style.filter;
+      });
+      m.style.pointerEvents = open ? 'auto' : 'none';
+      m.style.visibility = open ? 'visible' : 'hidden';
+    };
+    $$('[data-framer-name="Menu Items"] > div', editor).forEach((item) => {
+      const name = item.getAttribute('data-framer-name');
+      if (!COLORS[name]) return;
+      $$('div', item).forEach((d) => {
+        const w = d.offsetWidth;
+        if (w >= 8 && w <= 24 && getComputedStyle(d).backgroundColor !== 'rgba(0, 0, 0, 0)') d.style.backgroundColor = COLORS[name];
+      });
+      $$('p', item).forEach((t) => { t.textContent = name; });
+    });
+    boxes.forEach((box, bi) => {
+      toggle(box, false);
+      const stack = box.querySelector('[data-framer-name="Container"] > div > div');
+      box.style.cursor = 'pointer';
+      box.addEventListener('click', (e) => {
+        const item = e.target.closest('[data-framer-name="Menu Items"] > div');
+        if (item) {
+          const name = item.getAttribute('data-framer-name') || item.children[0].getAttribute('data-framer-name');
+          if (bi === 0) { hello.style.fontFamily = `${FONTS[name]}, ${baseFont}`; } else { hello.style.color = COLORS[name] || baseColor; }
+          if (stack) setShown(stack, name);
+          toggle(box, false);
+          e.stopPropagation();
+          return;
+        }
+        boxes.forEach((b, i) => toggle(b, i === bi && menuOf(b).style.opacity !== '1'));
+      });
+    });
+    document.addEventListener('click', (e) => { if (!editor.contains(e.target)) boxes.forEach((b) => toggle(b, false)); });
+  }
 
   /* ---------- terminal "compose": opens the mail client ---------- */
   const mail = () => { location.href = 'mailto:' + EMAIL; };
