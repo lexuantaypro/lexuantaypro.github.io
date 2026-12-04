@@ -19,9 +19,34 @@ span[style*="opacity:0.001"] { opacity: 1 !important; filter: none !important; t
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .cursor { animation: none; } }
 
-/* social glyphs: dark on the white footer, light inside the dark pill menu */
-a[aria-label="GitHub"] svg, a[aria-label="Email"] svg { fill: #09090b !important; }
+/* social glyphs: neutral grey on the white footer (as the template), light inside the dark pill menu */
+a[aria-label="GitHub"] svg, a[aria-label="Email"] svg { fill: #52525b !important; }
 [data-framer-name="Nav"] a[aria-label] svg { fill: #e4e4e7 !important; }
 
 /* footer credit: drop the Framer logo */
 [data-framer-name="Framer"] { display: none !important; }
+
+/* phone: the template swaps in a taller terminal layout at runtime; let the SSR one grow with its content */
+@media (max-width: 809.98px) {
+  [data-framer-name="About Me"] [data-framer-name="Closed"],
+  [data-framer-name="About Me"] [data-framer-name="User Info"],
+  [data-framer-name="About Me"] [data-framer-name="User Info"] > [data-framer-name="Content"] { height: auto !important; }
+  [data-framer-name="About Me"] [data-framer-name="User Info"] { padding: 24px !important; }
+  [data-framer-name="About Me"] [data-framer-name="Closed"] > [data-framer-name="Header"] { height: 52px !important; }
+  [data-framer-name="About Me"] [data-framer-name="Stack"] > :nth-child(2) { gap: 4px !important; }
+  [data-framer-name="About Me"] [data-framer-name="Stack"] > :nth-child(2) > span { padding: 5px 6px !important; }
+  [data-framer-name="About Me"] [data-framer-name="Information"] { height: auto !important; }
+}
+
+/* pill: contact state shown on the last section */
+.pill-cta { position: absolute; inset: 0; display: none; align-items: center; gap: 0; padding: 0 8px; border-radius: 48px; background: #09090b; box-shadow: 0 5px 25px -1.75px rgba(9,9,11,.07), 0 1px 5px -1px rgba(9,9,11,.04); }
+.pill-cta img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex: none; }
+.pill-cta b { margin-left: 12px; flex: 1; color: #fff; font-size: 14px; font-weight: 700; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+.pill-cta a { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none; margin-left: 8px; transition: transform .2s ease; }
+.pill-cta a:hover { transform: scale(1.08); }
+.pill-cta svg { width: 22px; height: 22px; fill: currentColor; }
+[data-framer-name="Collapsed"].cta { width: 320px !important; height: 60px !important; }
+[data-framer-name="Collapsed"].cta > * { visibility: hidden; }
+[data-framer-name="Collapsed"].cta > .pill-cta { display: flex; visibility: visible; }
+[data-framer-name="Collapsed"] { transition: width .45s cubic-bezier(.2,.8,.2,1), height .45s cubic-bezier(.2,.8,.2,1); }
+[data-framer-name="Nav"] .pill-cta a svg { fill: currentColor !important; }

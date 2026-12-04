@@ -59,10 +59,57 @@
         if (item) { e.preventDefault(); scrollToKey(item.key); setOpen(false); }
         return;
       }
+      if (pill.classList.contains('cta')) return;
       setOpen(!pill.classList.contains(OPEN));
     });
     document.addEventListener('click', (e) => { if (!pill.contains(e.target)) setOpen(false); });
     addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+
+    /* label text is split into letters so a new label blurs in letter by letter, like the template */
+    labels.forEach((l) => {
+      const p = l.querySelector('p');
+      if (!p || p.children.length > 1) return;
+      const txt = p.textContent.trim();
+      p.textContent = '';
+      txt.split(' ').forEach((w, wi) => {
+        if (wi) p.appendChild(document.createTextNode(' '));
+        const word = document.createElement('span');
+        word.style.whiteSpace = 'nowrap';
+        [...w].forEach((ch) => {
+          const s = document.createElement('span');
+          s.textContent = ch;
+          s.className = 'ch';
+          s.style.display = 'inline-block';
+          word.appendChild(s);
+        });
+        p.appendChild(word);
+      });
+    });
+    const letters = (l, on) => {
+      const chs = $$('.ch', l);
+      chs.forEach((c, i) => {
+        c.getAnimations().forEach((a) => a.cancel());
+        if (!on || reduced) return;
+        c.animate(
+          [{ opacity: 0.001, filter: 'blur(10px)', transform: 'translateY(10px)' }, { opacity: 1, filter: 'blur(0px)', transform: 'none' }],
+          { duration: 420, delay: i * 28, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }
+        );
+      });
+    };
+
+    /* contact state on the last section: a wider pill with email + GitHub buttons */
+    const avatar = inner.querySelector('img');
+    const gh = (document.querySelector('a[href^="https://github.com/"]') || {}).href || 'https://github.com/';
+    const labelFont = labels[0] ? getComputedStyle(labels[0].querySelector('p') || labels[0]) : null;
+    const cta = document.createElement('div');
+    cta.className = 'pill-cta';
+    cta.innerHTML =
+      `<img alt="" src="${avatar ? avatar.getAttribute('src') : ''}"><b>${(textOf(labels[6] || labels[labels.length - 1]) || 'your turn').toUpperCase()}</b>` +
+      `<a href="mailto:${EMAIL}" aria-label="Email" style="background:#3b82f6;color:#fff"><svg viewBox="0 0 24 24"><path d="M2 6.5A2.5 2.5 0 0 1 4.5 4h15A2.5 2.5 0 0 1 22 6.5v.4l-10 6.1L2 6.9v-.4Zm0 3.2V17.5A2.5 2.5 0 0 0 4.5 20h15a2.5 2.5 0 0 0 2.5-2.5V9.7l-9.5 5.8a1 1 0 0 1-1 0L2 9.7Z"/></svg></a>` +
+      `<a href="${gh}" target="_blank" rel="noopener" aria-label="GitHub" style="background:#e4e4e7;color:#09090b"><svg viewBox="0 0 24 24"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a>`;
+    if (labelFont) cta.querySelector('b').style.fontFamily = labelFont.fontFamily;
+    pill.appendChild(cta);
+    let lastLabel = -1, lastCta = false;
 
     let tick = false;
     const update = () => {
@@ -74,8 +121,11 @@
       let cur = SECTIONS[0];
       for (const s of SECTIONS) if (posOf(s) <= scrollY + innerHeight * 0.45) cur = s;
       if (scrollY + innerHeight >= document.documentElement.scrollHeight - 4) cur = SECTIONS[SECTIONS.length - 1];
+      const atEnd = cur.key === 'contact';
+      if (atEnd !== lastCta) { lastCta = atEnd; pill.classList.toggle('cta', atEnd); if (atEnd) setOpen(false); }
       labels.forEach((l, i) => {
         const on = i === cur.label;
+        if (on && lastLabel !== cur.label) letters(l, true);
         l.classList.toggle('on', on);
         l.style.top = '50%';
         l.style.bottom = 'auto';
@@ -84,6 +134,7 @@
         l.style.opacity = on ? '1' : '0';
         l.style.filter = l.style.webkitFilter = on ? 'blur(0px)' : 'blur(4px)';
       });
+      lastLabel = cur.label;
     };
     const onScroll = () => { if (!tick) { tick = true; requestAnimationFrame(update); } };
     addEventListener('scroll', onScroll, { passive: true });
@@ -169,7 +220,7 @@
         const base = (i / (n - 1)) * h, fade = Math.sin((i / (n - 1)) * Math.PI);
         ctx.beginPath();
         for (let x = 0; x <= w; x += 12) {
-          const y = base + Math.sin(x / (170 * k) + i * 0.35 + t) * 22 * k + Math.sin(x / (61 * k) - i * 0.5 + t * 1.3) * 7 * k;
+          const y = base + Math.sin(x / (230 * k) + i * 0.22 + t) * 46 * k + Math.sin(x / (95 * k) - i * 0.4 + t * 1.3) * 11 * k;
           x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
         }
         ctx.strokeStyle = `rgba(9,9,11,${0.012 + fade * 0.035})`;
@@ -258,59 +309,75 @@
     if (r.top < innerHeight * 0.6 && r.bottom > innerHeight * 0.4) mail();
   });
 
-  /* ---------- terminal portrait: ASCII monogram painted on the template's canvas ---------- */
+  /* ---------- terminal portrait: the owner's photo as green ASCII, painted on the template's canvas ---------- */
+  const portraitSrc = (document.querySelector('img[src*="avatar"]') || {}).src;
   $$('[data-framer-name="User Info"] canvas').forEach((cv) => {
     if (cv.style.display === 'none') return;
     const box = cv.parentElement.getBoundingClientRect();
     if (!box.width) return;
     const dpr = Math.min(2, devicePixelRatio || 1), S = Math.round(box.width * dpr);
     cv.width = cv.height = S;
-    const mask = document.createElement('canvas');
-    mask.width = mask.height = 60;
-    const m = mask.getContext('2d');
-    m.fillStyle = '#000'; m.fillRect(0, 0, 60, 60);
-    m.fillStyle = '#fff'; m.font = '700 40px Sora, Poppins, Arial, sans-serif';
-    m.textAlign = 'center'; m.textBaseline = 'middle'; m.fillText('LT', 30, 32);
-    const px = m.getImageData(0, 0, 60, 60).data;
-    const c = cv.getContext('2d'), cell = S / 60, chars = '01<>/{}#+=';
-    c.fillStyle = '#022c22'; c.fillRect(0, 0, S, S);
-    c.font = `${Math.round(cell * 1.5)}px "Geist Mono", monospace`;
-    c.textAlign = 'center'; c.textBaseline = 'middle';
-    for (let y = 0; y < 60; y++) for (let x = 0; x < 60; x++) {
-      const on = px[(y * 60 + x) * 4] > 128, k = (x * 7 + y * 13) % chars.length;
-      c.fillStyle = on ? '#34d399' : `rgba(16,185,129,${0.12 + ((x + y) % 5) * 0.03})`;
-      c.fillText(chars[k], (x + 0.5) * cell, (y + 0.5) * cell);
-    }
+    const paint = (px, photo) => {
+      const c = cv.getContext('2d'), cell = S / 60, chars = '01<>/{}#+=';
+      c.fillStyle = '#022c22'; c.fillRect(0, 0, S, S);
+      c.font = `${Math.round(cell * 1.5)}px "Geist Mono", monospace`;
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      for (let y = 0; y < 60; y++) for (let x = 0; x < 60; x++) {
+        const v = px[(y * 60 + x) * 4] / 255, k = (x * 7 + y * 13) % chars.length;
+        if (photo) {
+          const a = Math.min(1, Math.max(0.1, (v - 0.05) * 2.2));
+          c.fillStyle = `rgba(52,211,153,${a})`;
+        } else c.fillStyle = v > 0.5 ? '#34d399' : `rgba(16,185,129,${0.12 + ((x + y) % 5) * 0.03})`;
+        c.fillText(chars[k], (x + 0.5) * cell, (y + 0.5) * cell);
+      }
+    };
+    const mono = () => {
+      const mask = document.createElement('canvas');
+      mask.width = mask.height = 60;
+      const m = mask.getContext('2d');
+      m.fillStyle = '#000'; m.fillRect(0, 0, 60, 60);
+      m.fillStyle = '#fff'; m.font = '700 40px Sora, Poppins, Arial, sans-serif';
+      m.textAlign = 'center'; m.textBaseline = 'middle'; m.fillText('LT', 30, 32);
+      paint(m.getImageData(0, 0, 60, 60).data, false);
+    };
+    mono();
+    if (!portraitSrc) return;
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const mask = document.createElement('canvas');
+        mask.width = mask.height = 60;
+        const m = mask.getContext('2d');
+        m.drawImage(img, 0, 0, 60, 60);
+        const d = m.getImageData(0, 0, 60, 60);
+        for (let i = 0; i < d.data.length; i += 4) d.data[i] = 0.3 * d.data[i] + 0.59 * d.data[i + 1] + 0.11 * d.data[i + 2];
+        paint(d.data, true);
+      } catch (e) { /* keep the monogram */ }
+    };
+    img.src = portraitSrc;
   });
 
-  /* ---------- terminal typing ---------- */
-  const spans = $$('.tp');
-  const groups = new Map();
-  spans.forEach((s) => { const g = s.parentElement; (groups.get(g) || groups.set(g, []).get(g)).push(s); });
-  groups.forEach((list, host) => {
-    const full = list.map((s) => s.textContent);
-    const brew = host.parentElement.querySelector('.brew');
-    const type = () => {
-      list.forEach((s) => (s.textContent = ''));
-      const total = full.reduce((n, t) => n + t.length, 0);
-      const t0 = performance.now();
-      let n = 0;
-      const step = (t) => {
-        n = Math.min(total, Math.floor((t - t0) / 14));
-        let left = n;
-        list.forEach((s, i) => { const take = Math.max(0, Math.min(full[i].length, left)); s.textContent = full[i].slice(0, take); left -= take; });
-        const secs = ((t - t0) / 1000).toFixed(1);
-        if (brew) brew.textContent = n < total ? `brewing… ${secs}s` : `brewed for ${secs}s`;
-        if (n < total) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    };
-    if (reduced || !('IntersectionObserver' in window)) return;
-    list.forEach((s) => (s.textContent = ''));
-    if (brew) brew.textContent = 'brewing… 0.0s';
-    const io = new IntersectionObserver((es) => {
-      if (es.some((e) => e.isIntersecting)) { io.disconnect(); type(); }
-    }, { threshold: 0.4 });
-    io.observe(host);
+  /* ---------- hero portrait pops in on load, like the template ---------- */
+  if (!reduced) {
+    const hero = $$('img[src*="avatar"]').find((i) => { const r = i.getBoundingClientRect(); return r.width > 100 && r.top < innerHeight; });
+    const wrap = hero && (hero.closest('[data-framer-name="Image"]') || hero.parentElement);
+    if (wrap && wrap.animate) wrap.animate(
+      [{ opacity: 0.001, transform: 'translateY(24px) scale(0.8)' }, { opacity: 1, transform: 'none' }],
+      { duration: 700, delay: 100, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }
+    );
+  }
+
+  /* ---------- footer: centre the icon row (drop the unused slots), keep the credit on one line ---------- */
+  $$('[data-framer-name="Social media links"]').forEach((row) => {
+    [...row.children].forEach((k) => { if (!k.querySelector('a[aria-label]')) k.style.display = 'none'; });
+  });
+  $$('[data-framer-name="copyrights"]').forEach((row) => {
+    const img = row.querySelector('img');
+    if (!img) return;
+    let box = img.parentElement;
+    while (box && box.parentElement !== row && !box.querySelector('p')) box = box.parentElement;
+    while (box && box.parentElement !== row) box = box.parentElement;
+    if (!box) return;
+    Object.assign(box.style, { display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap', width: 'auto' });
   });
 })();
