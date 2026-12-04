@@ -18,3 +18,7 @@ span[style*="opacity:0.001"] { opacity: 1 !important; filter: none !important; t
 
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .cursor { animation: none; } }
+
+/* social glyphs: dark on the white footer, light inside the dark pill menu */
+a[aria-label="GitHub"] svg, a[aria-label="Email"] svg { fill: #09090b !important; }
+[data-framer-name="Nav"] a[aria-label] svg { fill: #e4e4e7 !important; }
