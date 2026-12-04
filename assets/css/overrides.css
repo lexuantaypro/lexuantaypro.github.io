@@ -90,7 +90,7 @@ a[aria-label="GitHub"] svg, a[aria-label="Email"] svg { fill: #52525b !important
 .framer-Kl1Rj.framer-v-109odh4 { transition: gap .3s ease; }
 .framer-Kl1Rj.framer-v-109odh4:hover { gap: 6px; }
 .framer-Kl1Rj .framer-1uc99yp { opacity: 0; transition: width .3s ease, height .3s ease, opacity .3s ease, background-color .3s ease; }
-.framer-Kl1Rj.framer-v-109odh4:hover .framer-1uc99yp { width: 8px; height: 2px; opacity: 1; background-color: #fff !important; }
+.framer-Kl1Rj.framer-v-109odh4:hover .framer-1uc99yp { width: 8px; height: 2px; opacity: 1 !important; background-color: #fff !important; }
 /* pill states: spring damping 90 / stiffness 800 (overdamped, ~.25s) */
 [data-framer-name="Collapsed"] { transition: width .26s cubic-bezier(.2,.9,.25,1), height .26s cubic-bezier(.2,.9,.25,1) !important; }
 /* terminal /compose panel (variant Open) */
