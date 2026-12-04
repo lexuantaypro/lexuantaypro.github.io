@@ -48,7 +48,6 @@ a[aria-label="GitHub"] svg, a[aria-label="Email"] svg { fill: #52525b !important
 [data-framer-name="Collapsed"].cta { width: 320px !important; height: 60px !important; }
 [data-framer-name="Collapsed"].cta > * { visibility: hidden; }
 [data-framer-name="Collapsed"].cta > .pill-cta { display: flex; visibility: visible; }
-[data-framer-name="Collapsed"] { transition: width .45s cubic-bezier(.2,.8,.2,1), height .45s cubic-bezier(.2,.8,.2,1); }
 [data-framer-name="Nav"] .pill-cta a svg { fill: currentColor !important; }
 
 /* ---- hover / press effects: values read from the template's component source ----
@@ -87,9 +86,22 @@ a[aria-label="GitHub"] svg, a[aria-label="Email"] svg { fill: #52525b !important
 [data-framer-name="Menu Items"] > div [data-framer-name="bg"], [data-framer-name="Menu Items"] > div [data-framer-name="Container"] { transition: background-color .3s ease, transform .3s var(--sp); }
 [data-framer-name="Menu Items"] > div:hover [data-framer-name="bg"], [data-framer-name="Menu Items"] > div:hover [data-framer-name="Container"] { background-color: #fafafa !important; }
 [data-framer-name="Menu Items"] > div:active [data-framer-name="bg"], [data-framer-name="Menu Items"] > div:active [data-framer-name="Container"] { transform: scale(.94); }
+/* pill menu link: a short white line grows in before the label (variant hover: gap 6px, line 8x2, bounce 0 .3s) */
+.framer-Kl1Rj.framer-v-109odh4 { transition: gap .3s ease; }
+.framer-Kl1Rj.framer-v-109odh4:hover { gap: 6px; }
+.framer-Kl1Rj .framer-1uc99yp { opacity: 0; transition: width .3s ease, height .3s ease, opacity .3s ease, background-color .3s ease; }
+.framer-Kl1Rj.framer-v-109odh4:hover .framer-1uc99yp { width: 8px; height: 2px; opacity: 1; background-color: #fff !important; }
+/* pill states: spring damping 90 / stiffness 800 (overdamped, ~.25s) */
+[data-framer-name="Collapsed"] { transition: width .26s cubic-bezier(.2,.9,.25,1), height .26s cubic-bezier(.2,.9,.25,1) !important; }
 /* terminal /compose panel (variant Open) */
 .framer-WxR2j .framer-1rcm6l2 { transition: right .5s var(--sp); }
 .framer-WxR2j .framer-17nhywh { transition: background-color .3s ease, backdrop-filter .3s ease, -webkit-backdrop-filter .3s ease; }
 .framer-WxR2j.compose-open .framer-1rcm6l2 { right: 0 !important; z-index: 5; }
 .framer-WxR2j.compose-open .framer-17nhywh { background-color: rgba(8, 8, 10, .3) !important; backdrop-filter: blur(2px) !important; -webkit-backdrop-filter: blur(2px) !important; cursor: pointer; pointer-events: auto; }
+@media (max-width: 809.98px) {
+  /* variant "Open Phone": the form covers the terminal (height 94%, full width, from the left) */
+  .framer-WxR2j .framer-1rcm6l2 { transition: opacity .3s ease, transform .5s var(--sp); opacity: 0; transform: translateY(24px); pointer-events: none; right: 0 !important; left: 0 !important; width: 100% !important; height: 94% !important; min-width: 0 !important; }
+  .framer-WxR2j.compose-open .framer-1rcm6l2 { opacity: 1; transform: none; pointer-events: auto; }
+  .framer-WxR2j.compose-open { min-height: 818px; }
+}
 @media (prefers-reduced-motion: reduce) { [class*="framer-"], .fx-btn { transition: none !important; } }
