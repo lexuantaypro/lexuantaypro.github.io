@@ -1,0 +1,20 @@
+/* Static replacements for what the Framer runtime used to do at hydration. */
+
+/* appear-animations: show final state */
+[data-framer-appear-id] { opacity: 1 !important; transform: none !important; }
+span[style*="opacity:0.001"] { opacity: 1 !important; filter: none !important; transform: none !important; }
+
+/* star ratings were template testimonials; not used here */
+[data-framer-name="star-s-fill"] { display: none !important; }
+
+/* typed paragraph */
+.tp { white-space: pre-wrap; }
+.cursor { animation: blink 1.05s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* sticky pill: only the active label is shown */
+[data-framer-name="Nav"] [data-framer-name="Hero"] > div { display: none; }
+[data-framer-name="Nav"] [data-framer-name="Hero"] > div.on { display: flex; }
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .cursor { animation: none; } }

@@ -1,23 +1,24 @@
 # Le Xuan Tay — CV website
 
-Static one-page CV. Plain HTML/CSS/JS, no framework, no build step.
-
-Live URL: https://lexuantaypro.github.io/
+One-page CV that keeps the look of the FolioOS Framer template, with the content replaced.
+Static files only, no build step. Live at https://lexuantaypro.github.io/
 
 ## Layout
 
 ```
-index.html            page content (single page, anchor navigation)
-assets/css/style.css  all styles (light/dark via prefers-color-scheme)
-assets/js/main.js     scroll-reveal + footer year
-assets/img/           favicon
-robots.txt            allow crawlers
-.nojekyll             tell GitHub Pages to serve files as-is
-_template/FolioOS.html  original Framer template, local-only (git-ignored), design reference
+index.html               the page. FolioOS server-rendered markup + CSS (Framer runtime removed), new content
+assets/css/overrides.css forces the final state of Framer appear-animations; pill label stacking
+assets/js/main.js        what the Framer runtime did: sticky pill, FAQ accordion, typing, counters, ASCII portrait
+assets/img/favicon.svg
+robots.txt, .nojekyll
+_template/FolioOS.html   original export, local-only (git-ignored), visual reference
 ```
 
-Source of truth for content: `../LeXuanTay_CV.md` (outside this repo).
-Phone, birthdate and residence are intentionally **not** published.
+`index.html` is large because it carries the template's inline CSS. Edit text directly in it; search for the
+string you want to change (each section appears 3 times, one per breakpoint: desktop, tablet, phone, so
+replace every copy).
+
+Content source: `../LeXuanTay_CV.md` (outside this repo). Phone, birthdate and residence are intentionally **not** published.
 
 ## Run locally
 
@@ -25,16 +26,6 @@ Phone, birthdate and residence are intentionally **not** published.
 python3 -m http.server 8000   # then open http://localhost:8000
 ```
 
-## Deploy to GitHub Pages
+## Deploy
 
-The repo must be named `lexuantaypro.github.io` (user site) and served from the `main` branch, root folder.
-
-```sh
-git init -b main
-git add .
-git commit -m "Initial CV site"
-gh repo create lexuantaypro.github.io --public --source=. --push
-```
-
-Then Settings → Pages → Source: "Deploy from a branch" → `main` / `/ (root)`.
-The site is live at https://lexuantaypro.github.io/ within a minute or two.
+Served by GitHub Pages from `main` / root. `git push` and the site updates in about a minute.

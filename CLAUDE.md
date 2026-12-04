@@ -4,28 +4,36 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-Personal CV site for Le Xuan Tay (Tech Lead, .NET & microservices), deployed on GitHub Pages at https://lexuantaypro.github.io/ (user site: repo `lexuantaypro/lexuantaypro.github.io`, branch `main`, root folder).
+Personal CV site for Le Xuan Tay (Tech Lead, .NET & microservices), live at https://lexuantaypro.github.io/
+(repo `lexuantaypro/lexuantaypro.github.io`, branch `main`, root folder, GitHub Pages).
 
-It is a hand-written static one-pager: plain HTML/CSS/JS, no framework, no build, no package.json, no tests.
+The owner's requirement: look **identical to the FolioOS Framer template**, only the information differs.
+So `index.html` is the template's server-rendered HTML + inline CSS with the Framer scripts removed and the
+text/images replaced. It is not hand-written. No build, no package.json, no tests.
 
 ```
-index.html              all page content (anchor-navigated sections)
-assets/css/style.css    styles; light/dark via prefers-color-scheme; CSS variables at top
-assets/js/main.js       scroll-reveal (adds .in to .reveal) + footer year
-assets/img/favicon.svg
-robots.txt, .nojekyll
-_template/FolioOS.html  original Framer export; local-only (git-ignored) design reference; never edit or link to it
+index.html               template markup + CSS, new content (three breakpoint copies of every section)
+assets/css/overrides.css static replacements for Framer appear-animations
+assets/js/main.js        re-implements the runtime: sticky pill (label per section, progress ring, menu),
+                         FAQ accordion, terminal typing, counters, ASCII "LT" portrait on the template canvas
+_template/FolioOS.html   original export; local-only (git-ignored) reference; never edit or link to it
 ```
 
 ## Commands
 
-- Preview: `python3 -m http.server 8000` in the repo root, then open http://localhost:8000
-- Deploy: `git push` to `main`; GitHub Pages republishes in ~1 minute.
+- Preview: `python3 -m http.server 8000` in the repo root. Browsers cache `main.js`; hard-reload after edits.
+- Deploy: `git push` to `main`.
 
 ## Conventions and gotchas
 
-- Content source of truth is `/Users/lexuantay/MY CV/LeXuanTay_CV.md` (outside this repo). Do not invent CV facts.
-- **Privacy:** phone, birthdate, marital status and home-town residence are deliberately not published. Only the Gmail address and "Ho Chi Minh City" appear. Do not add the role-targeted CV PDFs to the site without checking whether they contain those fields.
-- `.reveal` elements are hidden only when JS has added `.js` to `<html>`, so the page stays readable without JS.
-- Scope timeline selectors with `>` (`.timeline > li`): nested bullet lists inside `.what` are also `li`.
-- Fonts load from Google Fonts; everything else is self-contained.
+- Content source of truth: `/Users/lexuantay/MY CV/LeXuanTay_CV.md` (outside this repo). Do not invent CV facts:
+  no testimonials, ratings, client counts or prices (the template had them; they were replaced with CV facts).
+- **Privacy:** phone, birthdate, marital status and home-town residence are not published. Only the Gmail address,
+  "Ho Chi Minh City" and the GitHub profile appear. Do not add the role-targeted CV PDFs without checking them.
+- All template photos and app mockups belong to the template author and were replaced (monogram "LT", SVG panels,
+  tech chips). If the owner supplies a photo, swap the `data:image/svg+xml` avatar `src`s in `index.html`.
+- Text edits in `index.html`: every string exists once per breakpoint (desktop/tablet/phone); replace all copies.
+- Framer inline styles set `opacity:0`/blur and absolute `top`/`bottom` on animated elements; when toggling state in
+  JS, also reset `top`, `bottom` and `filter` (see the pill labels and FAQ answers in `main.js`).
+- Not re-implemented: the hero font/colour picker widget (visual only). The terminal's "compose" overlay is
+  replaced by `mailto:` ("click here" or key C while the terminal is in view).
